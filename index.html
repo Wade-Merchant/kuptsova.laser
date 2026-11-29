@@ -227,45 +227,148 @@
     box-shadow:0 0 0 4px rgba(76,175,125,.25);
   }
 
-  /* ---------- Hero photo ---------- */
-  .hero__photo{
-    position:relative;
-    border-radius:22px;
-    overflow:hidden;
-    aspect-ratio:4 / 5;
-    max-width:440px;
+  /* ---------- Hero flip card ---------- */
+  .hero__card-wrap{
     width:100%;
+    max-width:440px;
     margin-left:auto;
     margin-right:0;
+  }
+  @media(max-width:899px){
+    .hero__card-wrap{margin:8px auto 0;max-width:420px}
+  }
+
+  .hero__card{
+    position:relative;
+    width:100%;
+    aspect-ratio:4 / 5;
+    cursor:pointer;
+    perspective:1400px;
+    outline:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  @media(max-width:480px){
+    .hero__card{aspect-ratio:3 / 4}
+  }
+
+  .hero__card-inner{
+    position:relative;
+    width:100%;
+    height:100%;
+    transform-style:preserve-3d;
+    transition:transform .8s cubic-bezier(.4,.2,.2,1);
+    border-radius:22px;
+  }
+  .hero__card.is-flipped .hero__card-inner{
+    transform:rotateY(180deg);
+  }
+
+  .hero__face{
+    position:absolute;
+    inset:0;
+    border-radius:22px;
+    overflow:hidden;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* Лицевая сторона — фото + подпись */
+  .hero__face--front{
     background:#2a2a2a;
     box-shadow:
       0 30px 60px -30px rgba(0,0,0,.7),
       0 0 0 1px rgba(242,210,122,.35),
       0 0 0 8px rgba(242,210,122,.06);
   }
-  .hero__photo::after{
-    content:"";
-    position:absolute;
-    inset:0;
-    background:linear-gradient(180deg,rgba(28,28,28,0) 60%,rgba(28,28,28,.45) 100%);
-    pointer-events:none;
-  }
-  .hero__photo img{
+  .hero__face--front img{
     width:100%;
     height:100%;
     object-fit:cover;
     display:block;
   }
-
-  @media(max-width:899px){
-    .hero__photo{
-      max-width:420px;
-      margin:8px auto 0;
-      aspect-ratio:4 / 5;
-    }
+  .hero__face--front::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg,rgba(28,28,28,0) 55%,rgba(28,28,28,.75) 100%);
+    pointer-events:none;
   }
-  @media(max-width:480px){
-    .hero__photo{aspect-ratio:3 / 4}
+
+  .hero__flip-hint{
+    position:absolute;
+    left:0;right:0;bottom:0;
+    z-index:2;
+    padding:18px 20px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    color:var(--cream);
+    font-weight:700;
+    font-size:.95rem;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+    text-shadow:0 2px 8px rgba(0,0,0,.5);
+  }
+  .hero__flip-hint svg{
+    width:22px;height:22px;
+    color:var(--gold-light);
+    transition:transform .8s cubic-bezier(.4,.2,.2,1);
+  }
+  .hero__card:hover .hero__flip-hint svg{
+    transform:rotate(180deg);
+  }
+
+  /* Обратная сторона — текст */
+  .hero__face--back{
+    background:linear-gradient(160deg,#FFFCF5 0%,#F9EEDB 100%);
+    color:var(--text);
+    transform:rotateY(180deg);
+    padding:clamp(22px,3vw,30px);
+    box-shadow:
+      0 30px 60px -30px rgba(0,0,0,.6),
+      0 0 0 1px rgba(242,210,122,.4);
+    text-align:left;
+    justify-content:center;
+  }
+  .hero__face--back::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;
+    width:5px;height:100%;
+    background:linear-gradient(180deg,var(--gold),var(--gold-light));
+  }
+  .hero__face--back h3{
+    font-size:.78rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--gold-deep);
+    margin:0 0 12px;
+    font-weight:800;
+  }
+  .hero__face--back p{
+    margin:0;
+    font-size:clamp(.82rem,1.4vw,.92rem);
+    line-height:1.55;
+    color:#4a423a;
+  }
+  .hero__face--back p strong{
+    color:var(--graphite);
+  }
+  .hero__face--back .hero__back-close{
+    margin-top:14px;
+    font-size:.72rem;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:6px;
+    letter-spacing:.02em;
+  }
+  .hero__face--back .hero__back-close svg{
+    width:14px;height:14px;
+    color:var(--gold-deep);
   }
 
   /* ---------- Секции ---------- */
@@ -712,6 +815,7 @@
   }
   @media(prefers-reduced-motion:reduce){
     *{transition:none!important;animation:none!important}
+    .hero__card-inner{transition:none}
   }
 </style>
 </head>
@@ -798,8 +902,49 @@
           </p>
         </div>
 
-        <div class="hero__photo">
-          <img src="https://i.imgur.com/3XQCQsT.jpeg" alt="Студия лазерной эпиляции KUPTSOVA.LASER">
+        <div class="hero__card-wrap">
+          <div class="hero__card" id="aboutCard" role="button" tabindex="0"
+               aria-label="Перевернуть карточку, чтобы прочитать обо мне"
+               aria-pressed="false">
+            <div class="hero__card-inner">
+
+              <!-- Лицевая сторона -->
+              <div class="hero__face hero__face--front">
+                <img src="https://i.imgur.com/3XQCQsT.jpeg" alt="Яна — специалист студии KUPTSOVA.LASER">
+                <div class="hero__flip-hint">
+                  <span>Обо мне</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 0 1-15.5 6.2"/>
+                    <polyline points="3 13 3 19 9 19"/>
+                    <path d="M3 12A9 9 0 0 1 18.5 5.8"/>
+                    <polyline points="21 11 21 5 15 5"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Обратная сторона -->
+              <div class="hero__face hero__face--back">
+                <h3>Обо мне</h3>
+                <p>
+                  <strong>Яна</strong> — специалист по лазерной эпиляции с медицинским образованием
+                  и опытом более 7 лет. За это время я точно знаю: эффективная эпиляция —
+                  это не просто аппарат и вспышки, а грамотный подход к особенностям каждой кожи.
+                  Я подбираю параметры индивидуально, работаю на результат и уделяю особое
+                  внимание комфорту и безопасности. Моя цель — чтобы вы не просто увидели разницу,
+                  а почувствовали уверенность в себе и забыли о ежедневной борьбе
+                  с нежелательными волосами.
+                </p>
+                <span class="hero__back-close">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="1 4 1 10 7 10"/>
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                  </svg>
+                  Нажмите, чтобы вернуть фото
+                </span>
+              </div>
+
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1193,6 +1338,26 @@
 
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Переворот карточки "Обо мне" по клику
+  (function(){
+    var card = document.getElementById('aboutCard');
+    if(!card) return;
+
+    function toggle(){
+      var flipped = card.classList.toggle('is-flipped');
+      card.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+    }
+
+    card.addEventListener('click', toggle);
+
+    card.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        toggle();
+      }
+    });
+  })();
 </script>
 
 </body>
