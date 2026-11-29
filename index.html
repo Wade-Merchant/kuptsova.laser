@@ -172,7 +172,7 @@
     overflow:hidden;
     background:linear-gradient(135deg,var(--graphite) 0%,#252525 100%);
     color:var(--cream);
-    padding:clamp(48px,8vw,96px) 0 clamp(40px,6vw,72px);
+    padding:clamp(40px,6vw,80px) 0 clamp(36px,5vw,64px);
   }
   .hero__threads{
     position:absolute;
@@ -182,13 +182,23 @@
     pointer-events:none;
     z-index:0;
   }
-  .hero__inner{
+  .hero__grid{
     position:relative;
     z-index:1;
-    max-width:700px;
+    display:grid;
+    gap:clamp(24px,4vw,56px);
+    grid-template-columns:1fr;
+    align-items:center;
+  }
+  @media(min-width:900px){
+    .hero__grid{grid-template-columns:1.15fr .85fr}
+  }
+
+  .hero__inner{
+    max-width:640px;
   }
   h1{
-    font-size:clamp(1.9rem,5.2vw,3.4rem);
+    font-size:clamp(1.9rem,4.8vw,3.1rem);
     line-height:1.1;
     letter-spacing:-.03em;
     font-weight:800;
@@ -199,9 +209,9 @@
     color:var(--gold-light);
   }
   .hero__lead{
-    font-size:clamp(.98rem,1.9vw,1.1rem);
+    font-size:clamp(.98rem,1.8vw,1.08rem);
     color:rgba(253,247,236,.78);
-    margin:0 0 32px;
+    margin:0 0 30px;
   }
   .hero__actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
   .hero__note{
@@ -215,6 +225,47 @@
     background:#4caf7d;
     flex:none;
     box-shadow:0 0 0 4px rgba(76,175,125,.25);
+  }
+
+  /* ---------- Hero photo ---------- */
+  .hero__photo{
+    position:relative;
+    border-radius:22px;
+    overflow:hidden;
+    aspect-ratio:4 / 5;
+    max-width:440px;
+    width:100%;
+    margin-left:auto;
+    margin-right:0;
+    background:#2a2a2a;
+    box-shadow:
+      0 30px 60px -30px rgba(0,0,0,.7),
+      0 0 0 1px rgba(242,210,122,.35),
+      0 0 0 8px rgba(242,210,122,.06);
+  }
+  .hero__photo::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg,rgba(28,28,28,0) 60%,rgba(28,28,28,.45) 100%);
+    pointer-events:none;
+  }
+  .hero__photo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+
+  @media(max-width:899px){
+    .hero__photo{
+      max-width:420px;
+      margin:8px auto 0;
+      aspect-ratio:4 / 5;
+    }
+  }
+  @media(max-width:480px){
+    .hero__photo{aspect-ratio:3 / 4}
   }
 
   /* ---------- Секции ---------- */
@@ -721,28 +772,36 @@
       <path d="M -50 480 Q 400 380 850 470 T 1450 420" fill="none" stroke="url(#heroGold)" stroke-width="1"/>
     </svg>
 
-    <div class="container hero__inner">
-      <h1>Гладкая кожа <em>без бритвы и раздражения</em> — до 90% волос уходит за курс</h1>
+    <div class="container">
+      <div class="hero__grid">
+        <div class="hero__inner">
+          <h1>Гладкая кожа <em>без бритвы и раздражения</em> — до 90% волос уходит за курс</h1>
 
-      <p class="hero__lead">
-        Студия KUPTSOVA.LASER в Санкт-Петербурге: лазерная эпиляция на диодном аппарате HONKON PRO 1200W № 1 в рейтинге 2026 года — одном из самых мощных диодных лазеров. Комфортно, безопасно и с честным результатом.
-      </p>
+          <p class="hero__lead">
+            Студия KUPTSOVA.LASER в Санкт-Петербурге: лазерная эпиляция на диодном аппарате HONKON PRO 1200W № 1 в рейтинге 2026 года — одном из самых мощных диодных лазеров. Комфортно, безопасно и с честным результатом.
+          </p>
 
-      <div class="hero__actions">
-        <a class="btn btn--gold"
-           href="https://dikidi.ru/1051740" target="_blank" rel="noopener">
-          Записаться онлайн
-        </a>
-        <a class="btn btn--outline"
-           href="https://t.me/ianakuptsova" target="_blank" rel="noopener">
-          Написать в Telegram
-        </a>
+          <div class="hero__actions">
+            <a class="btn btn--gold"
+               href="https://dikidi.ru/1051740" target="_blank" rel="noopener">
+              Записаться онлайн
+            </a>
+            <a class="btn btn--outline"
+               href="https://t.me/ianakuptsova" target="_blank" rel="noopener">
+              Написать в Telegram
+            </a>
+          </div>
+
+          <p class="hero__note">
+            <span class="dot" aria-hidden="true"></span>
+            Отвечаю лично, обычно в течение 15 минут
+          </p>
+        </div>
+
+        <div class="hero__photo">
+          <img src="https://i.imgur.com/3XQCQsT.jpeg" alt="Студия лазерной эпиляции KUPTSOVA.LASER">
+        </div>
       </div>
-
-      <p class="hero__note">
-        <span class="dot" aria-hidden="true"></span>
-        Отвечаю лично, обычно в течение 15 минут
-      </p>
     </div>
   </section>
 
