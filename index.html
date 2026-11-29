@@ -274,7 +274,6 @@
     flex-direction:column;
   }
 
-  /* Лицевая сторона — фото + подпись */
   .hero__face--front{
     background:#2a2a2a;
     box-shadow:
@@ -321,7 +320,6 @@
     transform:rotate(180deg);
   }
 
-  /* Обратная сторона — текст */
   .hero__face--back{
     background:linear-gradient(160deg,#FFFCF5 0%,#F9EEDB 100%);
     color:var(--text);
@@ -389,47 +387,145 @@
     font-size:.98rem;
   }
 
-  /* ---------- Акции ---------- */
+  /* ---------- Акции (flip-карточки) ---------- */
   .promo{
     display:grid;
     gap:20px;
     grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
   }
+
   .promo__card{
-    background:linear-gradient(135deg,#fffaf0,#fdf2dd);
-    border:1px solid rgba(212,160,23,.4);
+    position:relative;
+    min-height:360px;
+    perspective:1400px;
+    cursor:pointer;
+    outline:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  .promo__card-inner{
+    position:absolute;
+    inset:0;
+    transform-style:preserve-3d;
+    transition:transform .75s cubic-bezier(.4,.2,.2,1);
+  }
+  .promo__card.is-flipped .promo__card-inner{
+    transform:rotateY(180deg);
+  }
+
+  .promo__card-face{
+    position:absolute;
+    inset:0;
     border-radius:var(--radius);
     padding:clamp(22px,3vw,32px);
-    position:relative;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    display:flex;
+    flex-direction:column;
     overflow:hidden;
   }
-  .promo__card::before{
+
+  /* Лицевая сторона */
+  .promo__card-face--front{
+    background:linear-gradient(135deg,#fffaf0,#fdf2dd);
+    border:1px solid rgba(212,160,23,.4);
+  }
+  .promo__card-face--front::before{
     content:"";
     position:absolute;
     top:0;left:0;
     width:4px;height:100%;
     background:linear-gradient(180deg,var(--gold),var(--gold-light));
   }
-  .promo__card h3{
-    font-size:1.1rem;
+  .promo__card-face--front h3{
+    font-size:1.08rem;
     margin:0 0 10px;
     color:var(--graphite);
+    letter-spacing:-.01em;
+    line-height:1.3;
   }
-  .promo__card p{
+  .promo__card-face--front p{
     margin:0 0 16px;
     color:var(--muted);
-    font-size:.92rem;
+    font-size:.9rem;
+    line-height:1.5;
   }
-  .promo__card .price{
-    font-size:1.5rem;
+  .promo__card-face--front .price{
+    font-size:1.45rem;
     font-weight:800;
     color:var(--gold-deep);
     letter-spacing:-.02em;
+    line-height:1.2;
   }
-  .promo__card .price small{
-    font-size:.8rem;
+  .promo__card-face--front .price small{
+    font-size:.78rem;
     font-weight:500;
     color:var(--muted);
+  }
+
+  .promo__more{
+    margin-top:auto;
+    padding-top:14px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:.82rem;
+    font-weight:700;
+    color:var(--gold-deep);
+    letter-spacing:.03em;
+    text-transform:lowercase;
+  }
+  .promo__more svg{
+    width:16px;height:16px;
+    transition:transform .3s ease;
+  }
+  .promo__card:hover .promo__more svg{
+    transform:translateX(4px);
+  }
+
+  /* Обратная сторона */
+  .promo__card-face--back{
+    background:linear-gradient(160deg,#FFFCF5 0%,#F9EEDB 100%);
+    border:1px solid rgba(212,160,23,.45);
+    transform:rotateY(180deg);
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    color:var(--muted);
+    font-size:.92rem;
+    line-height:1.6;
+  }
+  .promo__card-face--back::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;
+    width:4px;height:100%;
+    background:linear-gradient(180deg,var(--gold),var(--gold-light));
+  }
+  .promo__card-face--back .back-label{
+    font-size:.72rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--gold-deep);
+    font-weight:800;
+    margin-bottom:8px;
+  }
+  .promo__card-face--back .back-text{
+    color:#a3909a;
+    font-style:italic;
+  }
+  .promo__card-face--back .back-close{
+    margin-top:16px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:.72rem;
+    color:var(--muted);
+    letter-spacing:.02em;
+  }
+  .promo__card-face--back .back-close svg{
+    width:14px;height:14px;
+    color:var(--gold-deep);
   }
 
   /* ---------- Цены ---------- */
@@ -812,10 +908,11 @@
     .hero__actions .btn{width:100%;justify-content:center}
     .price-table th,
     .price-table td{padding:11px 12px;font-size:.85rem}
+    .promo__card{min-height:340px}
   }
   @media(prefers-reduced-motion:reduce){
     *{transition:none!important;animation:none!important}
-    .hero__card-inner{transition:none}
+    .hero__card-inner,.promo__card-inner{transition:none}
   }
 </style>
 </head>
@@ -908,7 +1005,6 @@
                aria-pressed="false">
             <div class="hero__card-inner">
 
-              <!-- Лицевая сторона -->
               <div class="hero__face hero__face--front">
                 <img src="https://i.imgur.com/3XQCQsT.jpeg" alt="Яна — специалист студии KUPTSOVA.LASER">
                 <div class="hero__flip-hint">
@@ -922,7 +1018,6 @@
                 </div>
               </div>
 
-              <!-- Обратная сторона -->
               <div class="hero__face hero__face--back">
                 <h3>Обо мне</h3>
                 <p>
@@ -954,19 +1049,106 @@
   <section class="section section--gray" id="actions">
     <div class="container">
       <h2 class="section__title">Акции</h2>
-      <p class="section__sub">Специальные предложения для новых клиентов студии.</p>
+      <p class="section__sub">Специальные предложения для гостей студии.</p>
 
       <div class="promo">
-        <div class="promo__card">
-          <h3>Первый визит</h3>
-          <p>Консультация + пробный комплекс зон подмышки и бикини со скидкой. Познакомимся, определим фототип и составим план.</p>
-          <span class="price">1800 ₽ <small>вместо 3000 ₽</small></span>
+
+        <!-- Акция 1: Первый визит -->
+        <div class="promo__card" role="button" tabindex="0" aria-pressed="false" aria-label="Акция «Первый визит». Нажмите, чтобы узнать подробнее">
+          <div class="promo__card-inner">
+
+            <div class="promo__card-face promo__card-face--front">
+              <h3>Первый визит</h3>
+              <p>Консультация + пробный комплекс зон подмышки и бикини со скидкой. Познакомимся, определим фототип и составим план.</p>
+              <span class="price">1800 ₽ <small>вместо 3000 ₽</small></span>
+              <span class="promo__more">
+                подробнее
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </span>
+            </div>
+
+            <div class="promo__card-face promo__card-face--back">
+              <span class="back-label">Подробнее</span>
+              <span class="back-text">тут пусто</span>
+              <span class="back-close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10"/>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                </svg>
+                Нажмите, чтобы вернуть
+              </span>
+            </div>
+
+          </div>
         </div>
-        <div class="promo__card">
-          <h3>Курс со скидкой</h3>
-          <p>При оплате курса из 10 процедур — скидка 20% на весь курс. Действует на любые зоны.</p>
-          <span class="price">–20%</span>
+
+        <!-- Акция 2: Курс лазерной эпиляции со скидкой -->
+        <div class="promo__card" role="button" tabindex="0" aria-pressed="false" aria-label="Акция «Курс лазерной эпиляции со скидкой». Нажмите, чтобы узнать подробнее">
+          <div class="promo__card-inner">
+
+            <div class="promo__card-face promo__card-face--front">
+              <h3>Курс лазерной эпиляции со скидкой</h3>
+              <p>При оплате курса из 10 процедур — скидка 20% на весь курс. Действует на любые зоны.</p>
+              <span class="price">–20%</span>
+              <span class="promo__more">
+                подробнее
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </span>
+            </div>
+
+            <div class="promo__card-face promo__card-face--back">
+              <span class="back-label">Подробнее</span>
+              <span class="back-text">тут пусто</span>
+              <span class="back-close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10"/>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                </svg>
+                Нажмите, чтобы вернуть
+              </span>
+            </div>
+
+          </div>
         </div>
+
+        <!-- Акция 3: Массаж пробный визит -->
+        <div class="promo__card" role="button" tabindex="0" aria-pressed="false" aria-label="Акция «Массаж пробный визит». Нажмите, чтобы узнать подробнее">
+          <div class="promo__card-inner">
+
+            <div class="promo__card-face promo__card-face--front">
+              <h3>Массаж пробный визит</h3>
+              <p>Аппаратный вибрационный и вакуумный массаж пробный визит 30 минут.</p>
+              <span class="price">990 ₽ <small>вместо 2000 ₽</small></span>
+              <span class="promo__more">
+                подробнее
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </span>
+            </div>
+
+            <div class="promo__card-face promo__card-face--back">
+              <span class="back-label">Подробнее</span>
+              <span class="back-text">тут пусто</span>
+              <span class="back-close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10"/>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                </svg>
+                Нажмите, чтобы вернуть
+              </span>
+            </div>
+
+          </div>
+        </div>
+
       </div>
     </div>
   </section>
@@ -1339,7 +1521,7 @@
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  // Переворот карточки "Обо мне" по клику
+  // Переворот карточки "Обо мне" в hero
   (function(){
     var card = document.getElementById('aboutCard');
     if(!card) return;
@@ -1356,6 +1538,26 @@
         e.preventDefault();
         toggle();
       }
+    });
+  })();
+
+  // Переворот карточек акций
+  (function(){
+    var promoCards = document.querySelectorAll('.promo__card');
+    promoCards.forEach(function(card){
+      function toggle(){
+        var flipped = card.classList.toggle('is-flipped');
+        card.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+      }
+
+      card.addEventListener('click', toggle);
+
+      card.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          toggle();
+        }
+      });
     });
   })();
 </script>
