@@ -12,13 +12,17 @@
   :root{
     --graphite:#1c1c1c;
     --graphite-light:#2a2a2a;
-    --white:#ffffff;
-    --gold:#c5a059;
-    --gold-light:#e0cba8;
+    --cream:#FDF7EC;          /* тёплый молочный фон */
+    --cream-soft:#F7EEDD;     /* мягкий молочный для секций */
+    --cream-card:#FFFCF5;     /* карточки */
+    --gold:#D4A017;           /* сочный золотой */
+    --gold-light:#F2D27A;
+    --gold-deep:#B8860B;
     --text:#2e2e2e;
-    --muted:#6b6b6b;
+    --muted:#7a6f63;
+    --line:#EADFCB;
     --radius:18px;
-    --shadow:0 20px 40px -24px rgba(0,0,0,.4);
+    --shadow:0 20px 40px -24px rgba(60,40,10,.35);
     --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   }
 
@@ -28,7 +32,7 @@
     margin:0;
     font-family:var(--font);
     color:var(--text);
-    background:var(--white);
+    background:var(--cream);
     line-height:1.6;
     -webkit-font-smoothing:antialiased;
   }
@@ -60,18 +64,18 @@
   }
   .btn--gold{
     color:var(--graphite);
-    background:var(--gold);
-    box-shadow:0 10px 24px -12px rgba(197,160,89,.6);
+    background:linear-gradient(135deg,var(--gold-light),var(--gold));
+    box-shadow:0 12px 26px -12px rgba(212,160,23,.7);
   }
-  .btn--gold:hover{transform:translateY(-2px);background:var(--gold-light);box-shadow:0 14px 30px -14px rgba(197,160,89,.7)}
+  .btn--gold:hover{transform:translateY(-2px);box-shadow:0 16px 32px -14px rgba(212,160,23,.85)}
   .btn--outline{
-    color:var(--white);
+    color:var(--cream);
     background:transparent;
-    border:1px solid rgba(255,255,255,.3);
+    border:1px solid rgba(242,210,122,.45);
   }
-  .btn--outline:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.6)}
+  .btn--outline:hover{background:rgba(242,210,122,.1);border-color:var(--gold-light)}
   .btn--dark{
-    color:var(--white);
+    color:var(--cream);
     background:var(--graphite);
   }
   .btn--dark:hover{transform:translateY(-2px);background:var(--graphite-light)}
@@ -85,7 +89,7 @@
     background:rgba(28,28,28,.96);
     backdrop-filter:blur(12px);
     -webkit-backdrop-filter:blur(12px);
-    border-bottom:1px solid rgba(197,160,89,.25);
+    border-bottom:1px solid rgba(242,210,122,.28);
   }
   .header__inner{
     display:flex;
@@ -100,27 +104,29 @@
     align-items:center;
     gap:10px;
     text-decoration:none;
-    color:var(--white);
+    color:var(--cream);
     font-weight:800;
     letter-spacing:-.02em;
     font-size:1.05rem;
     white-space:nowrap;
   }
   .logo__mark{
-    width:34px;height:34px;
+    width:38px;height:38px;
     border-radius:50%;
-    background:linear-gradient(135deg,var(--gold),var(--gold-light));
+    background:linear-gradient(135deg,var(--gold-light),var(--gold));
     display:grid;place-items:center;
     color:var(--graphite);
-    font-size:15px;
+    font-size:13px;
     font-weight:800;
+    letter-spacing:-.02em;
     flex:none;
+    box-shadow:0 6px 16px -8px rgba(212,160,23,.9);
   }
   .logo small{
     display:block;
     font-size:.65rem;
     font-weight:400;
-    color:rgba(255,255,255,.55);
+    color:rgba(253,247,236,.6);
     letter-spacing:0;
     line-height:1.2;
   }
@@ -133,22 +139,36 @@
   }
   .nav a{
     text-decoration:none;
-    color:rgba(255,255,255,.75);
+    color:rgba(253,247,236,.75);
     transition:color .2s;
     white-space:nowrap;
   }
-  .nav a:hover{color:var(--gold)}
+  .nav a:hover{color:var(--gold-light)}
+
   .header__actions{
     display:flex;
-    gap:8px;
+    gap:10px;
     align-items:center;
     flex-wrap:wrap;
   }
+  .header__phone{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:.85rem;
+    font-weight:700;
+    color:var(--gold-light);
+    text-decoration:none;
+    white-space:nowrap;
+    transition:color .2s;
+  }
+  .header__phone:hover{color:#fff}
+  .header__phone svg{flex:none}
 
   /* ---------- Hero ---------- */
   .hero{
     background:linear-gradient(135deg,var(--graphite) 0%,#252525 100%);
-    color:var(--white);
+    color:var(--cream);
     padding:clamp(40px,7vw,84px) 0 clamp(36px,5vw,64px);
   }
   .hero__inner{max-width:860px}
@@ -161,9 +181,9 @@
     font-weight:600;
     padding:6px 14px;
     border-radius:999px;
-    border:1px solid rgba(197,160,89,.45);
+    border:1px solid rgba(242,210,122,.5);
     color:var(--gold-light);
-    background:rgba(197,160,89,.08);
+    background:rgba(242,210,122,.1);
   }
   h1{
     font-size:clamp(1.9rem,5.2vw,3.4rem);
@@ -174,11 +194,11 @@
   }
   h1 em{
     font-style:normal;
-    color:var(--gold);
+    color:var(--gold-light);
   }
   .hero__lead{
     font-size:clamp(.98rem,1.9vw,1.1rem);
-    color:rgba(255,255,255,.75);
+    color:rgba(253,247,236,.78);
     max-width:640px;
     margin:0 0 28px;
   }
@@ -186,19 +206,19 @@
   .hero__note{
     margin:20px 0 0;
     font-size:.82rem;
-    color:rgba(255,255,255,.5);
+    color:rgba(253,247,236,.55);
     display:flex;align-items:center;gap:8px;
   }
   .dot{
     width:8px;height:8px;border-radius:50%;
     background:#4caf7d;
     flex:none;
-    box-shadow:0 0 0 4px rgba(76,175,125,.2);
+    box-shadow:0 0 0 4px rgba(76,175,125,.25);
   }
 
   /* ---------- Секции ---------- */
   .section{padding:clamp(36px,5vw,68px) 0}
-  .section--gray{background:#f7f7f7}
+  .section--gray{background:var(--cream-soft)}
   .section__title{
     font-size:clamp(1.45rem,3.2vw,2.1rem);
     line-height:1.15;
@@ -221,8 +241,8 @@
     grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
   }
   .promo__card{
-    background:linear-gradient(135deg,#fff,#fff8ec);
-    border:1px solid rgba(197,160,89,.35);
+    background:linear-gradient(135deg,#fffaf0,#fdf2dd);
+    border:1px solid rgba(212,160,23,.4);
     border-radius:var(--radius);
     padding:clamp(22px,3vw,32px);
     position:relative;
@@ -248,7 +268,7 @@
   .promo__card .price{
     font-size:1.5rem;
     font-weight:800;
-    color:var(--gold);
+    color:var(--gold-deep);
     letter-spacing:-.02em;
   }
   .promo__card .price small{
@@ -261,28 +281,28 @@
   .price-table{
     width:100%;
     border-collapse:collapse;
-    background:var(--white);
+    background:var(--cream-card);
     border-radius:var(--radius);
     overflow:hidden;
-    box-shadow:0 12px 30px -28px rgba(0,0,0,.3);
+    box-shadow:0 14px 34px -30px rgba(60,40,10,.5);
   }
   .price-table th,
   .price-table td{
     padding:14px 18px;
     text-align:left;
-    border-bottom:1px solid #eee;
+    border-bottom:1px solid var(--line);
     font-size:.92rem;
   }
   .price-table th{
     background:var(--graphite);
-    color:var(--white);
+    color:var(--cream);
     font-weight:600;
     letter-spacing:.02em;
   }
   .price-table tr:last-child td{border-bottom:0}
   .price-table td:last-child{
-    font-weight:700;
-    color:var(--gold);
+    font-weight:800;
+    color:var(--gold-deep);
     white-space:nowrap;
   }
   .price-note{
@@ -291,23 +311,23 @@
     color:var(--muted);
   }
 
-  /* ---------- Результаты / Отзывы (заглушки) ---------- */
+  /* ---------- Результаты / Отзывы ---------- */
   .placeholder-grid{
     display:grid;
     gap:14px;
     grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
   }
   .placeholder-card{
-    background:#f0f0f0;
+    background:var(--cream-card);
     border-radius:14px;
     min-height:180px;
     display:grid;
     place-items:center;
-    color:#aaa;
+    color:#b8a988;
     font-size:.8rem;
     text-align:center;
     padding:12px;
-    border:1px dashed #ddd;
+    border:1px dashed var(--line);
   }
   .reviews-grid{
     display:grid;
@@ -315,8 +335,8 @@
     grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
   }
   .review-card{
-    background:var(--white);
-    border:1px solid #ececec;
+    background:var(--cream-card);
+    border:1px solid var(--line);
     border-radius:var(--radius);
     padding:22px;
     display:flex;
@@ -326,12 +346,13 @@
   .review-card__avatar{
     width:48px;height:48px;
     border-radius:50%;
-    background:#f0f0f0;
+    background:var(--cream-soft);
     flex:none;
     display:grid;
     place-items:center;
-    color:#bbb;
+    color:#b8a988;
     font-size:.7rem;
+    border:1px solid var(--line);
   }
   .review-card__text p{
     margin:0 0 8px;
@@ -354,16 +375,17 @@
     .machine{grid-template-columns:1fr 1fr}
   }
   .machine__image{
-    background:#eee;
+    background:var(--cream-soft);
     border-radius:var(--radius);
     overflow:hidden;
     min-height:280px;
     display:grid;
     place-items:center;
-    color:#aaa;
+    color:#b8a988;
     font-size:.9rem;
     text-align:center;
     padding:20px;
+    border:1px solid var(--line);
   }
   .machine__image img{
     width:100%;
@@ -388,8 +410,8 @@
     margin:22px 0;
   }
   .spec{
-    background:var(--white);
-    border:1px solid #e8e8e8;
+    background:var(--cream-card);
+    border:1px solid var(--line);
     border-radius:12px;
     padding:14px;
     text-align:center;
@@ -397,7 +419,7 @@
   .spec strong{
     display:block;
     font-size:1.2rem;
-    color:var(--gold);
+    color:var(--gold-deep);
     font-weight:800;
     line-height:1.2;
   }
@@ -430,8 +452,8 @@
     gap:24px;
     grid-template-columns:1fr;
     align-items:center;
-    background:var(--white);
-    border:1px solid #ececec;
+    background:var(--cream-card);
+    border:1px solid var(--line);
     border-radius:var(--radius);
     padding:clamp(24px,4vw,40px);
   }
@@ -455,13 +477,14 @@
   }
   .massage__content ul li{margin-bottom:6px}
   .massage__placeholder{
-    background:#f0f0f0;
+    background:var(--cream-soft);
     border-radius:var(--radius);
     min-height:220px;
     display:grid;
     place-items:center;
-    color:#aaa;
+    color:#b8a988;
     font-size:.85rem;
+    border:1px dashed var(--line);
   }
 
   /* ---------- Подготовка ---------- */
@@ -471,10 +494,10 @@
     grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
   }
   .prep__col{
-    background:var(--white);
+    background:var(--cream-card);
     border-radius:var(--radius);
     padding:24px;
-    border:1px solid #ececec;
+    border:1px solid var(--line);
   }
   .prep__col h3{
     font-size:1rem;
@@ -492,11 +515,12 @@
   /* ---------- FAQ ---------- */
   .faq{max-width:840px}
   .faq details{
-    background:var(--white);
-    border:1px solid #e8e8e8;
+    background:var(--cream-card);
+    border:1px solid var(--line);
     border-radius:14px;
     padding:0 22px;
     margin-bottom:10px;
+    transition:border-color .2s ease;
   }
   .faq details[open]{border-color:var(--gold)}
   .faq summary{
@@ -515,7 +539,7 @@
     right:0;top:50%;
     transform:translateY(-50%);
     font-size:1.3rem;
-    color:var(--gold);
+    color:var(--gold-deep);
     transition:transform .2s ease;
   }
   .faq details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
@@ -524,6 +548,8 @@
     color:var(--muted);
     font-size:.9rem;
   }
+  .faq a{color:var(--gold-deep);text-decoration:none;font-weight:600}
+  .faq a:hover{text-decoration:underline}
 
   /* ---------- CTA ---------- */
   .cta{
@@ -531,8 +557,8 @@
     border-radius:calc(var(--radius) + 6px);
     padding:clamp(30px,5vw,52px);
     text-align:center;
-    color:var(--white);
-    border:1px solid rgba(197,160,89,.3);
+    color:var(--cream);
+    border:1px solid rgba(242,210,122,.35);
   }
   .cta h2{
     font-size:clamp(1.35rem,3vw,1.9rem);
@@ -542,20 +568,22 @@
   .cta p{
     margin:0 auto 26px;
     max-width:520px;
-    color:rgba(255,255,255,.7);
+    color:rgba(253,247,236,.72);
     font-size:.95rem;
   }
   .cta small{
     display:block;
     margin-top:14px;
     font-size:.78rem;
-    color:rgba(255,255,255,.4);
+    color:rgba(253,247,236,.45);
   }
+  .cta small a{color:var(--gold-light);text-decoration:none}
+  .cta small a:hover{text-decoration:underline}
 
   /* ---------- Футер ---------- */
   .footer{
     background:var(--graphite);
-    color:rgba(255,255,255,.6);
+    color:rgba(253,247,236,.65);
     padding:36px 0;
     font-size:.85rem;
     margin-top:clamp(36px,5vw,64px);
@@ -566,24 +594,28 @@
     gap:24px 40px;
     justify-content:space-between;
   }
-  .footer strong{color:var(--white)}
-  .footer a{color:var(--gold);text-decoration:none}
+  .footer strong{color:var(--cream)}
+  .footer a{color:var(--gold-light);text-decoration:none}
   .footer a:hover{text-decoration:underline}
   .footer__legal{
     margin-top:22px;
     font-size:.72rem;
-    color:rgba(255,255,255,.3);
+    color:rgba(253,247,236,.35);
     max-width:720px;
   }
 
   /* ---------- Адаптив ---------- */
+  @media(max-width:1080px){
+    .header__phone span{display:none}
+    .header__phone{padding:10px}
+  }
   @media(max-width:900px){
     .nav{display:none}
-    .header__actions .btn--outline{display:none}
   }
   @media(max-width:600px){
     .header__inner{padding:10px 0}
     .header__actions .btn--gold{padding:9px 16px;font-size:.78rem}
+    .header__actions .btn--outline{display:none}
     .hero__actions .btn{width:100%;justify-content:center}
     .price-table th,
     .price-table td{padding:11px 12px;font-size:.85rem}
@@ -599,7 +631,7 @@
 <header class="header">
   <div class="container header__inner">
     <a class="logo" href="#top">
-      <span class="logo__mark" aria-hidden="true">K</span>
+      <span class="logo__mark" aria-hidden="true">KL</span>
       <span>
         KUPTSOVA.LASER
         <small>студия лазерной эпиляции · СПб</small>
@@ -616,6 +648,12 @@
     </nav>
 
     <div class="header__actions">
+      <a class="header__phone" href="tel:+79956066146" aria-label="Позвонить +7 995 606-61-46">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+        <span>+7 995 606-61-46</span>
+      </a>
       <a class="btn btn--gold btn--small"
          href="https://dikidi.ru/1051740" target="_blank" rel="noopener">
         Записаться
@@ -775,15 +813,15 @@
         <div class="card">
           <div class="card__icon" aria-hidden="true">📞</div>
           <h3>Телефон</h3>
-          <p><a href="tel:+79956066146" style="color:var(--gold);text-decoration:none;font-weight:600;">+7 (995) 606-61-46</a></p>
+          <p><a href="tel:+79956066146" style="color:var(--gold-deep);text-decoration:none;font-weight:700;">+7 995 606-61-46</a></p>
         </div>
         <div class="card">
           <div class="card__icon" aria-hidden="true">💬</div>
           <h3>Соцсети</h3>
           <p>
-            <a href="https://t.me/ianakuptsova" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:none;">Telegram</a> ·
-            <a href="https://www.instagram.com/kuptsova.laser?avpt=NWhqeDFiZ29nYzc3" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:none;">Instagram</a> ·
-            <a href="https://vk.ru/kuptsova.laser" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:none;">VK</a>
+            <a href="https://t.me/ianakuptsova" target="_blank" rel="noopener" style="color:var(--gold-deep);text-decoration:none;font-weight:600;">Telegram</a> ·
+            <a href="https://www.instagram.com/kuptsova.laser?avpt=NWhqeDFiZ29nYzc3" target="_blank" rel="noopener" style="color:var(--gold-deep);text-decoration:none;font-weight:600;">Instagram</a> ·
+            <a href="https://vk.ru/kuptsova.laser" target="_blank" rel="noopener" style="color:var(--gold-deep);text-decoration:none;font-weight:600;">VK</a>
           </p>
         </div>
         <div class="card">
@@ -818,7 +856,7 @@
           <!-- ЗАМЕНИТЬ: вставьте ссылку на видео (YouTube, VK, Rutube) -->
           <div class="video-wrapper">
             <!-- Пример: <iframe src="https://www.youtube.com/embed/XXXXXXX" allowfullscreen></iframe> -->
-            <div style="position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.5);font-size:.9rem;">
+            <div style="position:absolute;inset:0;display:grid;place-items:center;color:rgba(253,247,236,.5);font-size:.9rem;">
               Место для видео аппарата
             </div>
           </div>
@@ -932,9 +970,9 @@
           <summary>Как записаться?</summary>
           <p>
             Напишите мне в Telegram —
-            <a href="https://t.me/ianakuptsova" target="_blank" rel="noopener" style="color:var(--gold);">@ianakuptsova</a>
+            <a href="https://t.me/ianakuptsova" target="_blank" rel="noopener">@ianakuptsova</a>
             или запишитесь онлайн:
-            <a href="https://dikidi.ru/1051740" target="_blank" rel="noopener" style="color:var(--gold);">dikidi.ru/1051740</a>.
+            <a href="https://dikidi.ru/1051740" target="_blank" rel="noopener">dikidi.ru/1051740</a>.
           </p>
         </details>
       </div>
@@ -955,7 +993,8 @@
           Записаться онлайн
         </a>
         <small>
-          Telegram: <a href="https://t.me/ianakuptsova" target="_blank" rel="noopener" style="color:var(--gold-light);">@ianakuptsova</a>
+          Telegram: <a href="https://t.me/ianakuptsova" target="_blank" rel="noopener">@ianakuptsova</a>
+          · Тел.: <a href="tel:+79956066146">+7 995 606-61-46</a>
         </small>
       </div>
     </div>
@@ -974,7 +1013,7 @@
         Ежедневно 10:00–21:00
       </div>
       <div>
-        Телефон: <a href="tel:+79956066146">+7 (995) 606-61-46</a><br>
+        Телефон: <a href="tel:+79956066146">+7 995 606-61-46</a><br>
         Telegram: <a href="https://t.me/ianakuptsova" target="_blank" rel="noopener">@ianakuptsova</a><br>
         Instagram: <a href="https://www.instagram.com/kuptsova.laser?avpt=NWhqeDFiZ29nYzc3" target="_blank" rel="noopener">kuptsova.laser</a><br>
         VK: <a href="https://vk.ru/kuptsova.laser" target="_blank" rel="noopener">kuptsova.laser</a>
