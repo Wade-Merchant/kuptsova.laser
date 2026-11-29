@@ -12,10 +12,10 @@
   :root{
     --graphite:#1c1c1c;
     --graphite-light:#2a2a2a;
-    --cream:#FDF7EC;          /* тёплый молочный фон */
-    --cream-soft:#F7EEDD;     /* мягкий молочный для секций */
-    --cream-card:#FFFCF5;     /* карточки */
-    --gold:#D4A017;           /* сочный золотой */
+    --cream:#FDF7EC;
+    --cream-soft:#F7EEDD;
+    --cream-card:#FFFCF5;
+    --gold:#D4A017;
     --gold-light:#F2D27A;
     --gold-deep:#B8860B;
     --text:#2e2e2e;
@@ -111,14 +111,15 @@
     white-space:nowrap;
   }
   .logo__mark{
-    width:38px;height:38px;
+    width:42px;height:42px;
     border-radius:50%;
     background:linear-gradient(135deg,var(--gold-light),var(--gold));
     display:grid;place-items:center;
     color:var(--graphite);
-    font-size:13px;
+    font-size:16px;
     font-weight:800;
-    letter-spacing:-.02em;
+    letter-spacing:-.06em;
+    line-height:1;
     flex:none;
     box-shadow:0 6px 16px -8px rgba(212,160,23,.9);
   }
@@ -167,30 +168,31 @@
 
   /* ---------- Hero ---------- */
   .hero{
+    position:relative;
+    overflow:hidden;
     background:linear-gradient(135deg,var(--graphite) 0%,#252525 100%);
     color:var(--cream);
-    padding:clamp(40px,7vw,84px) 0 clamp(36px,5vw,64px);
+    padding:clamp(48px,8vw,96px) 0 clamp(40px,6vw,72px);
   }
-  .hero__inner{max-width:860px}
-  .hero__badges{
-    display:flex;flex-wrap:wrap;gap:10px;
-    list-style:none;margin:0 0 22px;padding:0;
+  .hero__threads{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:0;
   }
-  .hero__badges li{
-    font-size:.75rem;
-    font-weight:600;
-    padding:6px 14px;
-    border-radius:999px;
-    border:1px solid rgba(242,210,122,.5);
-    color:var(--gold-light);
-    background:rgba(242,210,122,.1);
+  .hero__inner{
+    position:relative;
+    z-index:1;
+    max-width:700px;
   }
   h1{
     font-size:clamp(1.9rem,5.2vw,3.4rem);
     line-height:1.1;
     letter-spacing:-.03em;
     font-weight:800;
-    margin:0 0 18px;
+    margin:0 0 20px;
   }
   h1 em{
     font-style:normal;
@@ -199,12 +201,11 @@
   .hero__lead{
     font-size:clamp(.98rem,1.9vw,1.1rem);
     color:rgba(253,247,236,.78);
-    max-width:640px;
-    margin:0 0 28px;
+    margin:0 0 32px;
   }
   .hero__actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
   .hero__note{
-    margin:20px 0 0;
+    margin:22px 0 0;
     font-size:.82rem;
     color:rgba(253,247,236,.55);
     display:flex;align-items:center;gap:8px;
@@ -328,7 +329,24 @@
     text-align:center;
     padding:12px;
     border:1px dashed var(--line);
+    overflow:hidden;
+    position:relative;
   }
+  .placeholder-card img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    position:absolute;
+    inset:0;
+  }
+  .placeholder-card span{
+    position:relative;
+    z-index:1;
+    background:rgba(253,247,236,.8);
+    padding:4px 8px;
+    border-radius:6px;
+  }
+
   .reviews-grid{
     display:grid;
     gap:16px;
@@ -353,6 +371,10 @@
     color:#b8a988;
     font-size:.7rem;
     border:1px solid var(--line);
+    overflow:hidden;
+  }
+  .review-card__avatar img{
+    width:100%;height:100%;object-fit:cover;
   }
   .review-card__text p{
     margin:0 0 8px;
@@ -485,6 +507,15 @@
     color:#b8a988;
     font-size:.85rem;
     border:1px dashed var(--line);
+    overflow:hidden;
+    position:relative;
+  }
+  .massage__placeholder img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    position:absolute;
+    inset:0;
   }
 
   /* ---------- Подготовка ---------- */
@@ -513,7 +544,7 @@
   .prep__col ul li{margin-bottom:8px}
 
   /* ---------- FAQ ---------- */
-  .faq{max-width:840px}
+  .faq{max-width:880px}
   .faq details{
     background:var(--cream-card);
     border:1px solid var(--line);
@@ -527,10 +558,11 @@
     list-style:none;
     cursor:pointer;
     padding:18px 40px 18px 0;
-    font-weight:600;
+    font-weight:700;
     font-size:.95rem;
     color:var(--graphite);
     position:relative;
+    letter-spacing:-.01em;
   }
   .faq summary::-webkit-details-marker{display:none}
   .faq summary::after{
@@ -544,10 +576,12 @@
   }
   .faq details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
   .faq p{
-    margin:0 0 18px;
+    margin:0 0 14px;
     color:var(--muted);
     font-size:.9rem;
   }
+  .faq p:last-child{margin-bottom:20px}
+  .faq p strong{color:var(--graphite)}
   .faq a{color:var(--gold-deep);text-decoration:none;font-weight:600}
   .faq a:hover{text-decoration:underline}
 
@@ -670,19 +704,23 @@
 
   <!-- ================= HERO ================= -->
   <section class="hero">
-    <div class="container hero__inner">
-      <ul class="hero__badges">
-        <li>HONKON PRO 1200</li>
-        <li>Диодный лазер 808 нм</li>
-        <li>м. Бухарестская</li>
-      </ul>
+    <svg class="hero__threads" viewBox="0 0 1400 700" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="heroGold" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#F2D27A" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#D4A017" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#F2D27A" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="M -50 180 Q 350 260 700 170 T 1450 230" fill="none" stroke="url(#heroGold)" stroke-width="1.5"/>
+      <path d="M -50 480 Q 400 380 850 470 T 1450 420" fill="none" stroke="url(#heroGold)" stroke-width="1"/>
+    </svg>
 
+    <div class="container hero__inner">
       <h1>Гладкая кожа <em>без бритвы и раздражения</em> — до 90% волос уходит за курс</h1>
 
       <p class="hero__lead">
-        Студия KUPTSOVA.LASER в Санкт-Петербурге: лазерная эпиляция на аппарате
-        HONKON PRO 1200 — одном из самых мощных диодных лазеров. Комфортно,
-        безопасно и с честным результатом.
+        Студия KUPTSOVA.LASER в Санкт-Петербурге: лазерная эпиляция на диодном аппарате HONKON PRO 1200W № 1 в рейтинге 2026 года — одном из самых мощных диодных лазеров. Комфортно, безопасно и с честным результатом.
       </p>
 
       <div class="hero__actions">
@@ -712,13 +750,13 @@
       <div class="promo">
         <div class="promo__card">
           <h3>Первый визит</h3>
-          <p>Консультация + пробная зона со скидкой. Познакомимся, определим фототип и составим план.</p>
-          <span class="price">990 ₽ <small>вместо 2 900 ₽</small></span>
+          <p>Консультация + пробный комплекс зон подмышки и бикини со скидкой. Познакомимся, определим фототип и составим план.</p>
+          <span class="price">1800 ₽ <small>вместо 3000 ₽</small></span>
         </div>
         <div class="promo__card">
           <h3>Курс со скидкой</h3>
-          <p>При оплате курса из 6 процедур — скидка 10% на весь курс. Действует на любые зоны.</p>
-          <span class="price">–10%</span>
+          <p>При оплате курса из 10 процедур — скидка 20% на весь курс. Действует на любые зоны.</p>
+          <span class="price">–20%</span>
         </div>
       </div>
     </div>
@@ -756,12 +794,24 @@
       <p class="section__sub">Фотографии до и после процедур. Скоро здесь появятся реальные работы.</p>
 
       <div class="placeholder-grid">
-        <div class="placeholder-card">Фото до/после</div>
-        <div class="placeholder-card">Фото до/после</div>
-        <div class="placeholder-card">Фото до/после</div>
-        <div class="placeholder-card">Фото до/после</div>
-        <div class="placeholder-card">Фото до/после</div>
-        <div class="placeholder-card">Фото до/после</div>
+        <div class="placeholder-card">
+          <img src="https://images.pexels.com/photos/3997986/pexels-photo-3997986.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Результат лазерной эпиляции ног">
+        </div>
+        <div class="placeholder-card">
+          <img src="https://images.pexels.com/photos/3997991/pexels-photo-3997991.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Результат лазерной эпиляции бикини">
+        </div>
+        <div class="placeholder-card">
+          <img src="https://images.pexels.com/photos/3764014/pexels-photo-3764014.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Гладкая кожа подмышек">
+        </div>
+        <div class="placeholder-card">
+          <img src="https://images.pexels.com/photos/3997987/pexels-photo-3997987.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Результат лазерной эпиляции">
+        </div>
+        <div class="placeholder-card">
+          <img src="https://images.pexels.com/photos/3997989/pexels-photo-3997989.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Гладкие ноги после лазерной эпиляции">
+        </div>
+        <div class="placeholder-card">
+          <img src="https://images.pexels.com/photos/3997990/pexels-photo-3997990.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Ухоженная кожа после процедуры">
+        </div>
       </div>
     </div>
   </section>
@@ -774,21 +824,27 @@
 
       <div class="reviews-grid">
         <div class="review-card">
-          <div class="review-card__avatar">Фото</div>
+          <div class="review-card__avatar">
+            <img src="https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=100" alt="Анна">
+          </div>
           <div class="review-card__text">
             <p>«Отличная студия! Сделала курс на ногах — результат заметен уже после второй процедуры. Очень комфортно и профессионально.»</p>
             <strong>Анна, СПб</strong>
           </div>
         </div>
         <div class="review-card">
-          <div class="review-card__avatar">Фото</div>
+          <div class="review-card__avatar">
+            <img src="https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=100" alt="Мария">
+          </div>
           <div class="review-card__text">
             <p>«Ходила на глубокое бикини. Всё аккуратно, мастер всё объяснила. Аппарат мощный, процедура быстрая.»</p>
             <strong>Мария, СПб</strong>
           </div>
         </div>
         <div class="review-card">
-          <div class="review-card__avatar">Фото</div>
+          <div class="review-card__avatar">
+            <img src="https://images.pexels.com/photos/712513/pexels-photo-712513.jpeg?auto=compress&cs=tinysrgb&w=100" alt="Екатерина">
+          </div>
           <div class="review-card__text">
             <p>«Очень удобно, что можно записаться онлайн. Студия чистая, атмосфера приятная. Рекомендую!»</p>
             <strong>Екатерина, СПб</strong>
@@ -881,8 +937,7 @@
           </p>
         </div>
         <div class="massage__placeholder">
-          <!-- ЗАМЕНИТЬ: фото массажа (или оставить заглушку) -->
-          Место для фото (массаж)
+          <img src="https://images.pexels.com/photos/3757942/pexels-photo-3757942.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Аппаратный массаж тела">
         </div>
       </div>
     </div>
@@ -898,9 +953,9 @@
         <div class="prep__col">
           <h3>📅 До процедуры</h3>
           <ul>
-            <li>За 2–4 недели не выдёргивайте волосы (воск, шугаринг, эпилятор). Брить можно.</li>
-            <li>За 3 дня — без загара, солярия, скрабов и бани.</li>
-            <li>За сутки сбрить волосы на зоне. В день процедуры не наносить крем и дезодорант.</li>
+            <li>За 14 дней не удалять волосы воском, шугарингом и эпилятором и не пользоваться автозагаром.</li>
+            <li>За 3 дня — без солярия, скрабов, бани и сауны.</li>
+            <li>За сутки сбрить волосы (в день процедуры не длиннее 2 мм) и не наносить крем и дезодорант на зону.</li>
           </ul>
         </div>
 
@@ -920,60 +975,105 @@
   <section class="section section--gray" id="faq">
     <div class="container">
       <h2 class="section__title">Вопросы</h2>
-      <p class="section__sub">Если не нашли ответ — напишите мне в Telegram.</p>
+      <p class="section__sub">Всё, что важно знать о лазерной эпиляции — честно и без обещаний «навсегда».</p>
 
       <div class="faq">
         <details>
           <summary>Лазерная эпиляция удаляет волосы навсегда?</summary>
-          <p>
-            Нет, и мы никогда так не пишем. После полного курса уходит до 90–95% волос.
-            Оставшиеся становятся тоньше и светлее. Для поддержания результата
-            достаточно 2–4 процедур в год.
-          </p>
+          <p>Нет, и мы никогда так не пишем. Обещание «удаление волос навсегда» — обман, который тянется с тех времён, когда в России под видом лазера ставили фотоэпиляторы, и местами так делают до сих пор.</p>
+          <p>Навсегда остановить рост волос без вреда здоровью невозможно никаким видом эпиляции, что бы кто ни обещал. Это физиология.</p>
+          <p><strong>Как на самом деле.</strong> Лазер действует на «зрелые» фолликулы — на теле их одновременно около 20%. Разрушенные фолликулы больше не растут. Спящие просыпаются — поэтому нужен курс из 6–10 процедур, после него уходит до 90–95% волос. Гладкая кожа на годы — без бритвы и воска.</p>
+          <p>Организм живой. Гормональный сбой или эндокринные нарушения могут дать единичные волоски в гормонозависимых зонах: над верхней губой, на белой линии живота, в области бикини и сосков. С поддерживающими процедурами раз в несколько месяцев эффект держится годами.</p>
+          <p>Поэтому честный ответ: не навсегда, а надолго — и это лучше любого «навсегда» на словах.</p>
         </details>
 
         <details>
-          <summary>Сколько нужно процедур?</summary>
-          <p>
-            В среднем курс — 6–10 процедур с интервалом 3–6 недель. Точное количество
-            зависит от зоны, фототипа и плотности волос. План составим на консультации.
-          </p>
+          <summary>Как работает диодная лазерная эпиляция?</summary>
+          <p>Луч диодного лазера поглощается меланином волоса и нагревает фолликул, не задевая кожу вокруг. Волосы в активной фазе роста выпадают через 1–2 недели после процедуры.</p>
+          <p>Делаем лазерную эпиляцию подмышек, бикини, ног, рук, живота, спины и лица; подходит для разных фототипов кожи.</p>
+          <p>Между процедурами волосы можно сбривать, отращивать не нужно.</p>
+        </details>
+
+        <details>
+          <summary>Сколько нужно процедур лазерной эпиляции?</summary>
+          <p>В среднем курс — 6–10 процедур с перерывом в несколько недель.</p>
+          <p>За один сеанс лазер действует только на волосы в активной фазе роста, поэтому нужен курс. После полного курса уходит до 90–95% волос, оставшиеся становятся тоньше и светлее.</p>
         </details>
 
         <details>
           <summary>Это больно?</summary>
-          <p>
-            Чаще всего ощущения описывают как лёгкое тепло и покалывание. Сапфировое
-            охлаждение и индивидуальный подбор мощности делают процедуру комфортной.
-          </p>
+          <p>Чаще всего ощущения описывают как «слегка неприятно»: лёгкое тепло и покалывание.</p>
+          <p>Сапфировый наконечник лазера охлаждается, а мощность мастер подбирает под вас и под зону. С каждой процедурой волос меньше и ощущения слабее.</p>
         </details>
 
         <details>
           <summary>Как подготовиться к процедуре?</summary>
-          <p>
-            За 2–4 недели не удаляйте волосы воском или эпилятором. За 3 дня — без
-            загара и скрабов. За сутки сбрить волосы. В день процедуры не наносите
-            крем и дезодорант на зону.
-          </p>
+          <p>За 14 дней не удалять волосы воском, шугарингом и эпилятором и не пользоваться автозагаром.</p>
+          <p>За 3 дня — без солярия, скрабов, бани и сауны. За сутки сбрить волосы (в день процедуры не длиннее 2 мм) и не наносить крем и дезодорант на зону.</p>
         </details>
 
         <details>
           <summary>Есть ли противопоказания?</summary>
-          <p>
-            Беременность и лактация, онкологические заболевания, острые воспаления
-            кожи, приём фотосенсибилизирующих препаратов. Полный список обсудим
-            на консультации.
-          </p>
+          <p>Да: беременность и грудное вскармливание, возраст до 18 лет, обострение кожных заболеваний, герпес в зоне процедуры, онкологические заболевания и ряд других.</p>
+          <p>Перед первой процедурой мастер проводит консультацию. Полный список — на странице подготовки.</p>
         </details>
 
         <details>
-          <summary>Как записаться?</summary>
-          <p>
-            Напишите мне в Telegram —
-            <a href="https://t.me/ianakuptsova" target="_blank" rel="noopener">@ianakuptsova</a>
-            или запишитесь онлайн:
-            <a href="https://dikidi.ru/1051740" target="_blank" rel="noopener">dikidi.ru/1051740</a>.
-          </p>
+          <summary>Какой лазер лучше: диодный, александритовый или неодимовый?</summary>
+          <p>Александритовый (755 нм) работает только на светлой коже с тёмным волосом и чаще даёт ожоги на загаре. Неодимовый (1064 нм) безопасен для смуглой кожи, но заметно больнее. Диодный (808 нм) — «золотой стандарт»: глубоко проникает, подходит для разных фототипов и переносится легко.</p>
+          <p>У нас диодный Honkon 1200 с сапфировым охлаждением — №1 в рейтинге 2026 года по версии laserrating.com.</p>
+        </details>
+
+        <details>
+          <summary>Можно ли делать на загорелой или смуглой коже?</summary>
+          <p>Да: диодный лазер 808 нм работает на разных фототипах, мастер подбирает мощность под вашу кожу. Свежий загар — пауза 2 недели до процедуры, и столько же после.</p>
+        </details>
+
+        <details>
+          <summary>Подходит ли для светлых и рыжих волос?</summary>
+          <p>Лазер видит пигмент, поэтому на тёмном и русом волосе результат лучший.</p>
+          <p>Светлый пушковый волос поддаётся хуже, седой лазер не берёт. На бесплатной консультации мастер честно оценит вашу ситуацию до того, как вы заплатите.</p>
+        </details>
+
+        <details>
+          <summary>Сколько длится процедура?</summary>
+          <p>Подмышки — около 10 минут, бикини — 15–20, голени — 20–30, ноги полностью — 40–60 минут.</p>
+        </details>
+
+        <details>
+          <summary>Можно ли записаться без звонка?</summary>
+          <p>Да. Кнопка «Записаться онлайн» открывает расписание студии KUPTSOVA.LASER: выбираете зону, мастера и время. Подтверждение приходит сообщением.</p>
+        </details>
+
+        <details>
+          <summary>Сколько держится результат после курса?</summary>
+          <p>Годами. Разрушенные фолликулы не восстанавливаются: после курса уходит до 90–95% волос. Редкие волоски убирают 2–4 процедуры в год — и снова гладко.</p>
+        </details>
+
+        <details>
+          <summary>Можно ли заниматься спортом после процедуры?</summary>
+          <p>Да, уже через сутки. Баню, сауну и бассейн отложите на 2–3 дня — и живите как обычно, только без бритвы.</p>
+        </details>
+
+        <details>
+          <summary>Можно ли в баню, сауну и бассейн после лазера?</summary>
+          <p>Через 2–3 дня — да. Сразу после процедуры кожа чувствительнее: горячий пар, хлор и распаривание могут вызвать раздражение. Это же правило касается солярия.</p>
+        </details>
+
+        <details>
+          <summary>Можно ли делать лазерную эпиляцию во время месячных?</summary>
+          <p>Можно, если вам комфортно: процедура не противопоказана. В первые дни чувствительность выше, поэтому многие переносят визит на середину цикла — так ощущения мягче.</p>
+        </details>
+
+        <details>
+          <summary>Можно ли на процедуру при простуде, герпесе или приёме антибиотиков?</summary>
+          <p>При простуде или герпесе приходите после выздоровления. Принимали антибиотики — подождите 3–5 дней.</p>
+          <p>Сомневаетесь? Напишите администратору, подскажем и подберём новое время.</p>
+        </details>
+
+        <details>
+          <summary>Делаете ли лазерную эпиляцию мужчинам?</summary>
+          <p>Да. Мужчинам чаще убирают волосы на спине, груди, шее и контур бороды, спортсменам — на ногах и руках. Для мужских зон действует отдельный прайс, цена зависит от площади.</p>
         </details>
       </div>
     </div>
