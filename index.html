@@ -405,7 +405,7 @@
 
   .promo__card{
     position:relative;
-    min-height:360px;
+    min-height:400px;
     perspective:1400px;
     -webkit-perspective:1400px;
     cursor:pointer;
@@ -498,17 +498,17 @@
     transform:translateX(4px);
   }
 
+  /* Обратная сторона акций — продающий текст */
   .promo__card-face--back{
     background:linear-gradient(160deg,#FFFCF5 0%,#F9EEDB 100%);
     border:1px solid rgba(212,160,23,.45);
     transform:rotateY(180deg) translateZ(1px);
     -webkit-transform:rotateY(180deg) translateZ(1px);
-    justify-content:center;
-    align-items:center;
-    text-align:center;
-    color:var(--muted);
-    font-size:.92rem;
-    line-height:1.6;
+    justify-content:flex-start;
+    align-items:stretch;
+    text-align:left;
+    color:var(--text);
+    gap:10px;
   }
   .promo__card-face--back::before{
     content:"";
@@ -517,30 +517,61 @@
     width:4px;height:100%;
     background:linear-gradient(180deg,var(--gold),var(--gold-light));
   }
-  .promo__card-face--back .back-label{
-    font-size:.72rem;
+  .back-label{
+    font-size:.7rem;
     letter-spacing:.14em;
     text-transform:uppercase;
     color:var(--gold-deep);
     font-weight:800;
-    margin-bottom:8px;
+    margin-bottom:2px;
   }
-  .promo__card-face--back .back-text{
-    color:#a3909a;
-    font-style:italic;
+  .back-text{
+    margin:0;
+    font-size:.82rem;
+    line-height:1.5;
+    color:#4a423a;
+    flex:1;
   }
-  .promo__card-face--back .back-close{
-    margin-top:16px;
+  .back-cta{
     display:inline-flex;
     align-items:center;
+    justify-content:center;
     gap:6px;
-    font-size:.72rem;
-    color:var(--muted);
-    letter-spacing:.02em;
+    padding:11px 20px;
+    border-radius:999px;
+    font-size:.85rem;
+    font-weight:700;
+    text-decoration:none;
+    color:var(--graphite);
+    background:linear-gradient(135deg,var(--gold-light),var(--gold));
+    box-shadow:0 8px 20px -10px rgba(212,160,23,.6);
+    margin-top:auto;
+    transition:transform .2s ease, box-shadow .2s ease;
+    white-space:nowrap;
   }
-  .promo__card-face--back .back-close svg{
+  .back-cta:hover{
+    transform:translateY(-2px);
+    box-shadow:0 12px 24px -12px rgba(212,160,23,.75);
+  }
+  .back-cta svg{
     width:14px;height:14px;
+    flex:none;
+  }
+  .back-close{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    font-size:.68rem;
+    color:var(--muted);
+    margin-top:4px;
+    letter-spacing:.02em;
+    text-align:center;
+  }
+  .back-close svg{
+    width:12px;height:12px;
     color:var(--gold-deep);
+    flex:none;
   }
 
   /* ---------- Цены ---------- */
@@ -923,7 +954,8 @@
     .hero__actions .btn{width:100%;justify-content:center}
     .price-table th,
     .price-table td{padding:11px 12px;font-size:.85rem}
-    .promo__card{min-height:340px}
+    .promo__card{min-height:380px}
+    .back-text{font-size:.8rem}
   }
   @media(prefers-reduced-motion:reduce){
     *{transition:none!important;animation:none!important}
@@ -1086,14 +1118,21 @@
             </div>
 
             <div class="promo__card-face promo__card-face--back">
-              <span class="back-label">Подробнее</span>
-              <span class="back-text">тут пусто</span>
+              <span class="back-label">Первый визит</span>
+              <p class="back-text">Идеальный способ познакомиться со студией без риска. За 1800 ₽ — полноценный сеанс на двух зонах: подмышки и бикини. Это не «пробная вспышка», а настоящая процедура на HONKON PRO 1200 с индивидуальным подбором параметров. Оцените комфорт и мой подход лично, без обязательств. Многие клиентки после первого визита удивляются: «Почему я не пришла раньше?». Запишитесь — и через месяц забудете про бритву в этих зонах.</p>
+              <a class="back-cta" href="https://dikidi.ru/1051740" target="_blank" rel="noopener">
+                Записаться
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </a>
               <span class="back-close">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="1 4 1 10 7 10"/>
                   <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
                 </svg>
-                Нажмите, чтобы вернуть
+                нажмите, чтобы вернуть
               </span>
             </div>
 
@@ -1118,14 +1157,21 @@
             </div>
 
             <div class="promo__card-face promo__card-face--back">
-              <span class="back-label">Подробнее</span>
-              <span class="back-text">тут пусто</span>
+              <span class="back-label">Курс со скидкой</span>
+              <p class="back-text">Курс — это не траты, а экономия. Одна процедура решает проблему частично: лазер работает с активными фолликулами, остальные просыпаются позже. Чтобы получить те самые 90% гладкости, нужен курс. При оплате 10 процедур — скидка 20% и фиксированная цена на весь путь к результату. Идеально для ног, рук и глубокого бикини. Чем раньше начнёте, тем быстрее забудете о бритве и раздражении.</p>
+              <a class="back-cta" href="https://dikidi.ru/1051740" target="_blank" rel="noopener">
+                Записаться
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </a>
               <span class="back-close">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="1 4 1 10 7 10"/>
                   <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
                 </svg>
-                Нажмите, чтобы вернуть
+                нажмите, чтобы вернуть
               </span>
             </div>
 
@@ -1150,14 +1196,21 @@
             </div>
 
             <div class="promo__card-face promo__card-face--back">
-              <span class="back-label">Подробнее</span>
-              <span class="back-text">тут пусто</span>
+              <span class="back-label">Массаж</span>
+              <p class="back-text">Аппаратный массаж — это не роскошь, а уход, который виден и ощущается. Вибрация и вакуум запускают лимфодренаж, уменьшают отёки, улучшают тонус и текстуру кожи. 30 минут — и вы выходите с ощущением лёгкости и обновления. Обычная цена 2000 ₽, но для новых гостей — 990 ₽. Идеально, чтобы попробовать и понять, ваш ли это формат. Запишитесь — подарите себе полчаса заботы.</p>
+              <a class="back-cta" href="https://dikidi.ru/1051740" target="_blank" rel="noopener">
+                Записаться
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </a>
               <span class="back-close">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="1 4 1 10 7 10"/>
                   <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
                 </svg>
-                Нажмите, чтобы вернуть
+                нажмите, чтобы вернуть
               </span>
             </div>
 
@@ -1556,7 +1609,7 @@
     });
   })();
 
-  // Переворот карточек акций
+  // Переворот карточек акций + клики по ссылкам внутри не переворачивают карточку
   (function(){
     var promoCards = document.querySelectorAll('.promo__card');
     promoCards.forEach(function(card){
@@ -1565,9 +1618,15 @@
         card.setAttribute('aria-pressed', flipped ? 'true' : 'false');
       }
 
-      card.addEventListener('click', toggle);
+      card.addEventListener('click', function(e){
+        // Если кликнули по ссылке-кнопке — не переворачиваем
+        if(e.target.closest('a')) return;
+        toggle();
+      });
 
       card.addEventListener('keydown', function(e){
+        // Если фокус на ссылке и нажат Enter — не переворачиваем карточку
+        if(e.target.tagName === 'A') return;
         if(e.key === 'Enter' || e.key === ' '){
           e.preventDefault();
           toggle();
