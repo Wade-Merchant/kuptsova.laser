@@ -738,7 +738,40 @@
     letter-spacing:-.01em;
   }
 
-  /* ---------- Результаты / Отзывы ---------- */
+  /* ---------- Блок отзывов с виджетом ---------- */
+  .reviews-block{
+    background:var(--cream-card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:clamp(20px,3vw,32px);
+    box-shadow:0 14px 34px -30px rgba(60,40,10,.5);
+    overflow:hidden;
+  }
+
+  /* Стилизация встроенного виджета ReviewLab */
+  review-lab{
+    display:block;
+    width:100%;
+    min-height:400px;
+    border-radius:14px;
+    overflow:hidden;
+    background:transparent;
+  }
+
+  /* Ссылка на ReviewLab внутри виджета — делаем незаметной */
+  review-lab a{
+    display:block;
+    text-align:right;
+    font-size:.72rem;
+    color:var(--muted);
+    text-decoration:none;
+    padding:8px 12px 0;
+    opacity:.7;
+    transition:opacity .2s;
+  }
+  review-lab a:hover{opacity:1;color:var(--gold-deep)}
+
+  /* ---------- Результаты ---------- */
   .placeholder-grid{
     display:grid;
     gap:14px;
@@ -771,45 +804,6 @@
     background:rgba(253,247,236,.8);
     padding:4px 8px;
     border-radius:6px;
-  }
-
-  .reviews-grid{
-    display:grid;
-    gap:16px;
-    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-  }
-  .review-card{
-    background:var(--cream-card);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:22px;
-    display:flex;
-    gap:14px;
-    align-items:flex-start;
-  }
-  .review-card__avatar{
-    width:48px;height:48px;
-    border-radius:50%;
-    background:var(--cream-soft);
-    flex:none;
-    display:grid;
-    place-items:center;
-    color:#b8a988;
-    font-size:.7rem;
-    border:1px solid var(--line);
-    overflow:hidden;
-  }
-  .review-card__avatar img{
-    width:100%;height:100%;object-fit:cover;
-  }
-  .review-card__text p{
-    margin:0 0 8px;
-    font-size:.9rem;
-    color:var(--muted);
-  }
-  .review-card__text strong{
-    font-size:.85rem;
-    color:var(--graphite);
   }
 
   /* ---------- Аппарат ---------- */
@@ -1087,6 +1081,7 @@
     .complex{padding:12px 12px;gap:10px}
     .complex__badge{width:38px;height:38px;font-size:.72rem}
     .complex__price{font-size:.9rem}
+    review-lab{min-height:340px}
   }
   @media(prefers-reduced-motion:reduce){
     *{transition:none!important;animation:none!important}
@@ -1549,36 +1544,13 @@
   <section class="section" id="reviews">
     <div class="container">
       <h2 class="section__title">Отзывы</h2>
-      <p class="section__sub">Что говорят клиенты о студии KUPTSOVA.LASER.</p>
+      <p class="section__sub">Реальные отзывы наших гостей — собраны с Яндекс Карт, 2ГИС и других площадок.</p>
 
-      <div class="reviews-grid">
-        <div class="review-card">
-          <div class="review-card__avatar">
-            <img src="https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=100" alt="Анна">
-          </div>
-          <div class="review-card__text">
-            <p>«Отличная студия! Сделала курс на ногах — результат заметен уже после второй процедуры. Очень комфортно и профессионально.»</p>
-            <strong>Анна, СПб</strong>
-          </div>
-        </div>
-        <div class="review-card">
-          <div class="review-card__avatar">
-            <img src="https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=100" alt="Мария">
-          </div>
-          <div class="review-card__text">
-            <p>«Ходила на глубокое бикини. Всё аккуратно, мастер всё объяснила. Аппарат мощный, процедура быстрая.»</p>
-            <strong>Мария, СПб</strong>
-          </div>
-        </div>
-        <div class="review-card">
-          <div class="review-card__avatar">
-            <img src="https://images.pexels.com/photos/712513/pexels-photo-712513.jpeg?auto=compress&cs=tinysrgb&w=100" alt="Екатерина">
-          </div>
-          <div class="review-card__text">
-            <p>«Очень удобно, что можно записаться онлайн. Студия чистая, атмосфера приятная. Рекомендую!»</p>
-            <strong>Екатерина, СПб</strong>
-          </div>
-        </div>
+      <div class="reviews-block">
+        <review-lab data-widgetid="6b0de576c43783baf75fcbb1">
+          <a href="https://reviewlab.ru/?utm_source=reviewlab-widget" target="_blank" rel="noopener">Сделано на ReviewLab</a>
+        </review-lab>
+        <script src="https://app.reviewlab.ru/widget/index-es2015.js" defer></script>
       </div>
     </div>
   </section>
