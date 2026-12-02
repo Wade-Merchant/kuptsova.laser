@@ -482,6 +482,29 @@
 @media(max-width:600px){.hero .hero__actions .btn{flex:1 1 100%;width:100%}.hero .hero__location{font-size:.68rem;letter-spacing:.025em}.hero__benefits{gap:12px 8px}.hero__benefits li{font-size:.78rem;gap:7px}.hero__benefits svg{width:20px;height:20px}.hero__offer-prices{gap:9px}.hero__offer-label{letter-spacing:0;font-size:.69rem}}
 @media(max-width:350px){.hero__offer-prices{gap:6px}.hero__offer-price{font-size:1.65rem}.hero__offer-old{font-size:.85rem}.hero__offer-discount{font-size:.8rem;padding:4px 6px}.hero__benefits{grid-template-columns:1fr}}
 
+
+/* First visit: four cards on desktop, two on tablet, one on phones. */
+.visit-intro{text-align:left}
+.visit-grid{list-style:none;padding:0;margin:28px 0 24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.visit-card{text-align:left;min-width:0;background:#fffcf6;border:1px solid #dfd0b2;border-radius:20px;padding:clamp(16px,2vw,24px);box-shadow:0 5px 20px rgba(70,50,20,.04)}
+.visit-card__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px}
+.visit-icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--graphite);color:var(--gold-light);flex:none}
+.visit-icon svg{width:25px;height:25px}
+.visit-number{color:#987326;font-weight:700;font-size:1.55rem;letter-spacing:.02em}
+.visit-card h3{margin:0 0 10px;font-size:1.12rem;line-height:1.35;color:var(--text);overflow-wrap:break-word}
+.visit-card p{margin:0;font-size:.94rem;line-height:1.65;color:#655d51}
+.visit-care{text-align:left;background:var(--graphite);color:var(--cream);border-radius:20px;padding:clamp(22px,4vw,36px)}
+.visit-care svg{display:block;width:30px;height:30px;color:var(--gold-light);margin:0 0 8px}
+.visit-care h3{font-size:clamp(1.25rem,2.4vw,1.55rem);color:var(--gold-light);margin:0 0 10px}
+.visit-care p{max-width:760px;margin:0;line-height:1.65}
+.visit-care .visit-signature{color:var(--gold-light);font-style:italic;margin-top:16px}
+#massage .massage{margin-top:24px}
+#studio .container{text-align:left}
+.studio-intro{max-width:720px;text-align:left;margin:0;color:var(--muted)}
+#contacts .cta{margin-top:28px}
+@media(max-width:1050px){.visit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.visit-grid{grid-template-columns:1fr;gap:12px;margin-top:20px}.visit-card{padding:18px}.visit-card__head{margin-bottom:12px}.visit-care{padding:22px 18px}}
+
 </style>
 <link href="https://www.kuptsovalaser.ru/" rel="canonical"/>
 <meta content="Лазерная эпиляция СПб, м. Бухарестская — KUPTSOVA.LASER" property="og:title"/>
@@ -645,7 +668,6 @@
     <li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7m4 0h7M3 12h13m4 0h1M3 18h3m4 0h11"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><span>Индивидуальные настройки</span></li>
     <li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6zM8 12l3 3 5-6"/></svg><span>Бережное отношение к коже</span></li>
   </ul>
-  <p class="hero__note"><span aria-hidden="true" class="dot"></span>Отвечаю лично в рабочее время</p>
 </div>
 <div class="hero__card-wrap">
 <div class="hero__card flip-card" data-flip-card="" id="aboutCard">
@@ -1229,142 +1251,8 @@
 </div>
 </div>
 </section>
-<!-- ================= РЕЗУЛЬТАТЫ ================= -->
-<section class="section section--gray" id="results">
-  <div class="container">
-    <h2 class="section__title">Результаты</h2>
-    <p class="section__sub">Гладкая, ухоженная кожа и заметное уменьшение нежелательных волос — результаты, к которым я стремлюсь с каждой клиенткой. В галерее представлены работы студии KUPTSOVA.LASER: индивидуальный подбор параметров и последовательный курс помогают добиться стойкого результата. Эффект и необходимое количество процедур индивидуальны.</p>
-    <div class="results-gallery">
-      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%201.jpg" data-local-image="результат лазерной эпиляции 1.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 1" loading="lazy" decoding="async"></figure>
-      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%202.jpg" data-local-image="результат лазерной эпиляции 2.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 2" loading="lazy" decoding="async"></figure>
-      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%203.jpg" data-local-image="результат лазерной эпиляции 3.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 3" loading="lazy" decoding="async"></figure>
-      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%204.jpg" data-local-image="результат лазерной эпиляции 4.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 4" loading="lazy" decoding="async"></figure>
-      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%205.jpg" data-local-image="результат лазерной эпиляции 5.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 5" loading="lazy" decoding="async"></figure>
-      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%206.jpg" data-local-image="результат лазерной эпиляции 6.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 6" loading="lazy" decoding="async"></figure>
-      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%207.jpg" data-local-image="результат лазерной эпиляции 7.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 7" loading="lazy" decoding="async"></figure>
-    </div>
-  </div>
-</section>
-<!-- ================= ОТЗЫВЫ ================= -->
-<section class="section" id="reviews">
-    <div class="container">
-      <h2 class="section__title">Отзывы</h2>
-      <p class="section__sub">Реальные отзывы наших гостей — собраны с Яндекс Карт, 2ГИС и других площадок.</p>
-
-      <div class="reviews-block">
-        <review-lab data-widgetid="6b0de576c43783baf75fcbb1">
-          <a href="https://reviewlab.ru/?utm_source=reviewlab-widget" target="_blank" rel="noopener">Сделано на ReviewLab</a>
-        </review-lab>
-        <script src="https://app.reviewlab.ru/widget/index-es2015.js" defer></script>
-      </div>
-    </div>
-  </section>
-<!-- ================= СТУДИЯ ================= -->
-<section class="section section--gray" id="studio">
-<div class="container">
-<h2 class="section__title">
-      Студия
-     </h2>
-<p class="section__sub">
-      Добро пожаловать в KUPTSOVA.LASER — уютную студию лазерной эпиляции в Санкт-Петербурге.
-     </p>
-<div class="grid">
-<div class="card">
-<div aria-hidden="true" class="card__icon">
-        📍
-       </div>
-<h3>
-        Адрес
-       </h3>
-<p>
-        ул. Салова, 61, Санкт-Петербург
-        <br/>
-        м. Бухарестская
-       </p>
-<a href="https://yandex.ru/maps/?text=%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3%20%D1%83%D0%BB.%20%D0%A1%D0%B0%D0%BB%D0%BE%D0%B2%D0%B0%2061" rel="noopener noreferrer" target="_blank">
-        Как добраться
-       </a>
-</div>
-<div class="card">
-<div aria-hidden="true" class="card__icon">
-        📞
-       </div>
-<h3>
-        Телефон
-       </h3>
-<p>
-<a href="tel:+79956066146">
-         +7 995 606-61-46
-        </a>
-</p>
-</div>
-<div class="card">
-<div aria-hidden="true" class="card__icon">
-        💬
-       </div>
-<h3>
-        Соцсети
-       </h3>
-<p>
-<a href="https://t.me/ianakuptsova" rel="noopener noreferrer" target="_blank">
-         Telegram
-        </a>
-        ·
-        <a href="https://vk.ru/kuptsova.laser" rel="noopener noreferrer" target="_blank">
-         VK
-        </a>
-</p>
-</div>
-<div class="card">
-<div aria-hidden="true" class="card__icon">
-        🕒
-       </div>
-<h3>
-        Режим работы
-       </h3>
-<p>
-        Ежедневно 10:00–21:00
-        <br/>
-        По предварительной записи
-       </p>
-</div>
-</div>
-<!-- Аппарат -->
-
-<!-- Массаж -->
-<div class="massage">
-<div class="massage__content">
-<h2>
-        Аппаратный массаж
-       </h2>
-<p>
-        В студии KUPTSOVA.LASER вы также можете пройти курс аппаратного массажа.
-            Это отличное дополнение к уходу за телом и способ поддержать тонус кожи.
-       </p>
-<ul>
-<li>
-         Вибрационный и вакуумный массаж
-        </li>
-<li>
-         Термообертывание с сывороткой
-        </li>
-<li>
-         Индивидуальный подбор программы
-        </li>
-</ul>
-<p>
-        Пробный визит — 990 ₽ за 30 минут для новых гостей. Стоимость других программ уточняйте в Telegram.
-       </p>
-<a class="btn btn--dark" href="https://t.me/ianakuptsova" rel="noopener noreferrer" target="_blank">
-        Уточнить стоимость массажа
-       </a>
-</div>
-<div class="massage__placeholder">
-       Фото аппаратного массажа — скоро
-      </div>
-</div>
-</div>
-</section><section class="section" id="equipment"><div class="container"><h2 class="section__title">Оборудование</h2><div class="machine">
+<!-- ================= ОБОРУДОВАНИЕ ================= -->
+<section class="section section--gray" id="equipment"><div class="container"><h2 class="section__title">Оборудование</h2><div class="machine">
 <div class="machine__image equipment-gallery" data-equipment-carousel role="region" aria-roledescription="карусель" aria-label="Фотографии оборудования HONKON PRO 1200">
   <div class="equipment-gallery__viewport" id="equipment-slides">
     <figure class="equipment-slide" data-slide role="group" aria-roledescription="слайд" aria-label="1 из 5"><img alt="HONKON 1200 — Новинка 2026" data-local-image="HONKON 1200_ Новинка 2026.png" decoding="async" loading="lazy" referrerpolicy="no-referrer" src="./assets/images/HONKON%201200_%20%D0%9D%D0%BE%D0%B2%D0%B8%D0%BD%D0%BA%D0%B0%202026.png"/></figure>
@@ -1433,6 +1321,49 @@
 <div class="equipment-booking"><a class="btn btn--gold" href="https://dikidi.ru/1051740" target="_blank" rel="noopener noreferrer">Записаться на лазерную эпиляцию</a></div>
 </div>
 </div></div></section>
+<!-- ================= РЕЗУЛЬТАТЫ ================= -->
+<section class="section" id="results">
+  <div class="container">
+    <h2 class="section__title">Результаты</h2>
+    <p class="section__sub">Гладкая, ухоженная кожа и заметное уменьшение нежелательных волос — результаты, к которым я стремлюсь с каждой клиенткой. В галерее представлены работы студии KUPTSOVA.LASER: индивидуальный подбор параметров и последовательный курс помогают добиться стойкого результата. Эффект и необходимое количество процедур индивидуальны.</p>
+    <div class="results-gallery">
+      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%201.jpg" data-local-image="результат лазерной эпиляции 1.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 1" loading="lazy" decoding="async"></figure>
+      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%202.jpg" data-local-image="результат лазерной эпиляции 2.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 2" loading="lazy" decoding="async"></figure>
+      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%203.jpg" data-local-image="результат лазерной эпиляции 3.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 3" loading="lazy" decoding="async"></figure>
+      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%204.jpg" data-local-image="результат лазерной эпиляции 4.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 4" loading="lazy" decoding="async"></figure>
+      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%205.jpg" data-local-image="результат лазерной эпиляции 5.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 5" loading="lazy" decoding="async"></figure>
+      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%206.jpg" data-local-image="результат лазерной эпиляции 6.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 6" loading="lazy" decoding="async"></figure>
+      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%207.jpg" data-local-image="результат лазерной эпиляции 7.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 7" loading="lazy" decoding="async"></figure>
+    </div>
+  </div>
+</section>
+<!-- ================= ОТЗЫВЫ ================= -->
+<section class="section section--gray" id="reviews">
+    <div class="container">
+      <h2 class="section__title">Отзывы</h2>
+      <p class="section__sub">Реальные отзывы наших гостей — собраны с Яндекс Карт, 2ГИС и других площадок.</p>
+
+      <div class="reviews-block">
+        <review-lab data-widgetid="6b0de576c43783baf75fcbb1">
+          <a href="https://reviewlab.ru/?utm_source=reviewlab-widget" target="_blank" rel="noopener">Сделано на ReviewLab</a>
+        </review-lab>
+        <script src="https://app.reviewlab.ru/widget/index-es2015.js" defer></script>
+      </div>
+    </div>
+  </section>
+<!-- ================= ПЕРВЫЙ ВИЗИТ ================= -->
+<section class="section" id="first-visit">
+<div class="container">
+<h2 class="section__title">Как проходит первый визит</h2>
+<p class="section__sub visit-intro">Неважно, впервые вы пробуете лазерную эпиляцию или уже знакомы с процедурой. Мне важно, чтобы с первых минут вы чувствовали себя комфортно, спокойно и уверенно.</p>
+<ol class="visit-grid">
+<li class="visit-card"><div class="visit-card__head"><span class="visit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.4 8.4 0 0 1 12.5 3h.5a8.4 8.4 0 0 1 8 8z"/><path d="M8 11h8m-8 4h5"/></svg></span><span class="visit-number" aria-hidden="true">01</span></div><h3>Знакомство и консультация</h3><p>Начнём с тёплого знакомства и спокойной беседы. Я выслушаю ваши пожелания, отвечу на все вопросы, уточню возможные противопоказания и подробно расскажу, как будет проходить процедура. Вы можете свободно говорить о своих переживаниях — здесь нет неудобных вопросов.</p></li>
+<li class="visit-card"><div class="visit-card__head"><span class="visit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h7m4 0h7M3 12h13m4 0h1M3 18h3m4 0h11"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></span><span class="visit-number" aria-hidden="true">02</span></div><h3>Индивидуальный подбор параметров</h3><p>У каждого человека свои особенности кожи, волос и чувствительности, поэтому я не работаю по шаблону. Подберу настройки лазера индивидуально для вас, уделяя особое внимание комфорту и безопасности.</p></li>
+<li class="visit-card"><div class="visit-card__head"><span class="visit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg></span><span class="visit-number" aria-hidden="true">03</span></div><h3>Процедура с заботой о вас</h3><p>Во время процедуры я буду интересоваться вашими ощущениями и при необходимости корректировать параметры. Трёхступенчатая система охлаждения аппарата помогает уменьшить дискомфорт. Вы всегда можете попросить сделать паузу — для меня важно, чтобы процедура проходила в комфортном для вас темпе.</p></li>
+<li class="visit-card"><div class="visit-card__head"><span class="visit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg></span><span class="visit-number" aria-hidden="true">04</span></div><h3>Рекомендации и дальнейшая забота</h3><p>После процедуры я подробно расскажу, как ухаживать за кожей, чего стоит временно избегать и когда лучше запланировать следующий визит. Вместе мы составим индивидуальный план курса. Если после посещения у вас появятся вопросы, вы всегда можете написать мне.</p></li>
+</ol>
+<div class="visit-care"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg><h3>Ваш комфорт — мой приоритет</h3><p>В моей студии не нужно стесняться особенностей своего тела, бояться осуждения или чувствовать неловкость. Здесь вас ждут деликатное отношение, уважение к личным границам и искренняя забота о вас.</p><p class="visit-signature">С заботой о вас, Яна</p></div>
+</div></section>
 <!-- ================= ПОДГОТОВКА ================= -->
 <section class="section section--gray" id="prep">
 <div class="container">
@@ -1481,7 +1412,7 @@
 </div>
 </section>
 <!-- ================= FAQ ================= -->
-<section class="section section--gray" id="faq">
+<section class="section" id="faq">
 <div class="container">
 <h2 class="section__title">
       Вопросы
@@ -1632,9 +1563,112 @@
 </div>
 </div>
 </section>
-<!-- ================= CTA ================= -->
-<section class="section">
+<!-- ================= МАССАЖ ================= -->
+<section class="section section--gray" id="massage"><div class="container"><h2 class="section__title">Аппаратный массаж</h2>
+<div class="massage">
+<div class="massage__content">
+
+<p>
+        В студии KUPTSOVA.LASER вы также можете пройти курс аппаратного массажа.
+            Это отличное дополнение к уходу за телом и способ поддержать тонус кожи.
+       </p>
+<ul>
+<li>
+         Вибрационный и вакуумный массаж
+        </li>
+<li>
+         Термообертывание с сывороткой
+        </li>
+<li>
+         Индивидуальный подбор программы
+        </li>
+</ul>
+<p>
+        Пробный визит — 990 ₽ за 30 минут для новых гостей. Стоимость других программ уточняйте в Telegram.
+       </p>
+<a class="btn btn--dark" href="https://t.me/ianakuptsova" rel="noopener noreferrer" target="_blank">
+        Уточнить стоимость массажа
+       </a>
+</div>
+<div class="massage__placeholder">
+       Фото аппаратного массажа — скоро
+      </div>
+</div>
+</div></section>
+<!-- ================= СТУДИЯ ================= -->
+<section class="section" id="studio">
 <div class="container">
+<h2 class="section__title">
+      Студия
+     </h2>
+<p class="section__sub">
+      Добро пожаловать в KUPTSOVA.LASER — уютную студию лазерной эпиляции в Санкт-Петербурге.
+     </p>
+<p class="studio-intro">Я принимаю по предварительной записи и уделяю внимание вашим пожеланиям, комфорту и личным границам. Буду рада познакомиться с вами в студии.</p>
+</div></section>
+<!-- ================= КОНТАКТЫ ================= -->
+<section class="section section--gray" id="contacts"><div class="container"><h2 class="section__title">Контакты</h2>
+<div class="grid">
+<div class="card">
+<div aria-hidden="true" class="card__icon">
+        📍
+       </div>
+<h3>
+        Адрес
+       </h3>
+<p>
+        ул. Салова, 61, Санкт-Петербург
+        <br/>
+        м. Бухарестская
+       </p>
+<a href="https://yandex.ru/maps/?text=%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3%20%D1%83%D0%BB.%20%D0%A1%D0%B0%D0%BB%D0%BE%D0%B2%D0%B0%2061" rel="noopener noreferrer" target="_blank">
+        Как добраться
+       </a>
+</div>
+<div class="card">
+<div aria-hidden="true" class="card__icon">
+        📞
+       </div>
+<h3>
+        Телефон
+       </h3>
+<p>
+<a href="tel:+79956066146">
+         +7 995 606-61-46
+        </a>
+</p>
+</div>
+<div class="card">
+<div aria-hidden="true" class="card__icon">
+        💬
+       </div>
+<h3>
+        Соцсети
+       </h3>
+<p>
+<a href="https://t.me/ianakuptsova" rel="noopener noreferrer" target="_blank">
+         Telegram
+        </a>
+        ·
+        <a href="https://vk.ru/kuptsova.laser" rel="noopener noreferrer" target="_blank">
+         VK
+        </a>
+</p>
+</div>
+<div class="card">
+<div aria-hidden="true" class="card__icon">
+        🕒
+       </div>
+<h3>
+        Режим работы
+       </h3>
+<p>
+        Ежедневно 10:00–21:00
+        <br/>
+        По предварительной записи
+       </p>
+</div>
+</div>
 <div class="cta">
 <h2>
        Запишитесь на консультацию
@@ -1657,8 +1691,7 @@
        </a>
 </small>
 </div>
-</div>
-</section>
+</div></section>
 </main>
 <!-- ================= ПОДВАЛ ================= -->
 <footer class="footer">
