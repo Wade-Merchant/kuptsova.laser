@@ -505,6 +505,20 @@
 @media(max-width:1050px){.visit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.visit-grid{grid-template-columns:1fr;gap:12px;margin-top:20px}.visit-card{padding:18px}.visit-card__head{margin-bottom:12px}.visit-care{padding:22px 18px}}
 
+
+/* Results: opt-in reveal, preserving existing card geometry. */
+#results .result-photo{background:var(--cream-soft)}
+#results .result-photo:not(.is-revealed) img{filter:blur(24px);transform:scale(1.13)}
+#results .result-photo img{transition:filter .25s ease,transform .25s ease}
+#results .result-reveal{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;background:rgba(28,28,28,.32);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;cursor:pointer;font:inherit;transition:background .25s ease}
+#results .result-reveal svg{width:26px;height:26px;flex:none}
+#results .result-reveal span{font-size:clamp(.65rem,1.3vw,.87rem);font-weight:700;letter-spacing:.065em;text-transform:uppercase;text-shadow:0 1px 5px #222}
+#results .result-photo.is-revealed .result-reveal{background:transparent;justify-content:flex-end;align-items:center}
+#results .result-photo.is-revealed .result-reveal svg{display:none}
+#results .result-photo.is-revealed .result-reveal span{background:rgba(28,28,28,.78);border-radius:999px;padding:6px 12px;font-size:.72rem;letter-spacing:.02em;text-transform:none}
+#results .result-reveal:focus-visible{outline:3px solid var(--gold-light);outline-offset:-5px}
+@media(prefers-reduced-motion:reduce){#results .result-photo img,#results .result-reveal{transition:none}}
+
 </style>
 <link href="https://www.kuptsovalaser.ru/" rel="canonical"/>
 <meta content="Лазерная эпиляция СПб, м. Бухарестская — KUPTSOVA.LASER" property="og:title"/>
@@ -1325,15 +1339,15 @@
 <section class="section" id="results">
   <div class="container">
     <h2 class="section__title">Результаты</h2>
-    <p class="section__sub">Гладкая, ухоженная кожа и заметное уменьшение нежелательных волос — результаты, к которым я стремлюсь с каждой клиенткой. В галерее представлены работы студии KUPTSOVA.LASER: индивидуальный подбор параметров и последовательный курс помогают добиться стойкого результата. Эффект и необходимое количество процедур индивидуальны.</p>
+    <p class="section__sub">Гладкая, ухоженная кожа и заметное уменьшение нежелательных волос — результаты, к которым я стремлюсь с каждой клиенткой. В галерее представлены работы студии KUPTSOVA.LASER: индивидуальный подбор параметров и последовательный курс помогают добиться стойкого результата. Эффект и необходимое количество процедур индивидуальны. Фотографии скрыты из уважения к личным границам: нажмите на изображение, чтобы посмотреть результат.</p>
     <div class="results-gallery">
-      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%201.jpg" data-local-image="результат лазерной эпиляции 1.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 1" loading="lazy" decoding="async"></figure>
-      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%202.jpg" data-local-image="результат лазерной эпиляции 2.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 2" loading="lazy" decoding="async"></figure>
-      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%203.jpg" data-local-image="результат лазерной эпиляции 3.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 3" loading="lazy" decoding="async"></figure>
-      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%204.jpg" data-local-image="результат лазерной эпиляции 4.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 4" loading="lazy" decoding="async"></figure>
-      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%205.jpg" data-local-image="результат лазерной эпиляции 5.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 5" loading="lazy" decoding="async"></figure>
-      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%206.jpg" data-local-image="результат лазерной эпиляции 6.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 6" loading="lazy" decoding="async"></figure>
-      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%207.jpg" data-local-image="результат лазерной эпиляции 7.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 7" loading="lazy" decoding="async"></figure>
+      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%201.jpg" data-local-image="результат лазерной эпиляции 1.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 1" loading="lazy" decoding="async"><button type="button" class="result-reveal" data-number="1" aria-pressed="false" aria-label="Посмотреть фото результата 1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Посмотреть</span></button></figure>
+      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%202.jpg" data-local-image="результат лазерной эпиляции 2.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 2" loading="lazy" decoding="async"><button type="button" class="result-reveal" data-number="2" aria-pressed="false" aria-label="Посмотреть фото результата 2"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Посмотреть</span></button></figure>
+      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%203.jpg" data-local-image="результат лазерной эпиляции 3.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 3" loading="lazy" decoding="async"><button type="button" class="result-reveal" data-number="3" aria-pressed="false" aria-label="Посмотреть фото результата 3"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Посмотреть</span></button></figure>
+      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%204.jpg" data-local-image="результат лазерной эпиляции 4.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 4" loading="lazy" decoding="async"><button type="button" class="result-reveal" data-number="4" aria-pressed="false" aria-label="Посмотреть фото результата 4"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Посмотреть</span></button></figure>
+      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%205.jpg" data-local-image="результат лазерной эпиляции 5.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 5" loading="lazy" decoding="async"><button type="button" class="result-reveal" data-number="5" aria-pressed="false" aria-label="Посмотреть фото результата 5"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Посмотреть</span></button></figure>
+      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%206.jpg" data-local-image="результат лазерной эпиляции 6.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 6" loading="lazy" decoding="async"><button type="button" class="result-reveal" data-number="6" aria-pressed="false" aria-label="Посмотреть фото результата 6"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Посмотреть</span></button></figure>
+      <figure class="result-photo"><img src="./assets/images/%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B8%CC%86%20%D1%8D%D0%BF%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8%207.jpg" data-local-image="результат лазерной эпиляции 7.jpg" alt="Результат лазерной эпиляции в студии KUPTSOVA.LASER — фото 7" loading="lazy" decoding="async"><button type="button" class="result-reveal" data-number="7" aria-pressed="false" aria-label="Посмотреть фото результата 7"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Посмотреть</span></button></figure>
     </div>
   </div>
 </section>
@@ -1812,6 +1826,20 @@ if(equipmentCarousel){
     viewport.addEventListener('touchcancel',()=>{touchStart=null;},{passive:true});
   }
 }
+</script>
+
+<script>
+(function(){
+  document.querySelectorAll('#results .result-reveal').forEach(button=>{
+    button.addEventListener('click',()=>{
+      const card=button.closest('.result-photo');
+      const revealed=card.classList.toggle('is-revealed');
+      button.setAttribute('aria-pressed',String(revealed));
+      button.setAttribute('aria-label',(revealed?'Скрыть':'Посмотреть')+' фото результата '+button.dataset.number);
+      button.querySelector('span').textContent=revealed?'Скрыть':'Посмотреть';
+    });
+  });
+})();
 </script>
 </body>
 </html>
