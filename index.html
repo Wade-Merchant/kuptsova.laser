@@ -517,6 +517,25 @@
 #results .result-reveal:focus-visible{outline:3px solid var(--gold-light);outline-offset:-5px}
 @media(prefers-reduced-motion:reduce){#results .result-photo img,#results .result-reveal{transition:none}}
 
+
+/* Subscription price tables */
+#subscriptions .subscription-card{background:var(--cream-card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+#subscriptions .subscription-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--graphite);padding:12px}
+#subscriptions .subscription-tabs button{border:1px solid #9d8144;background:transparent;color:var(--gold-light);border-radius:10px;padding:10px 6px;font-weight:700;min-height:44px;font-size:clamp(.72rem,1.6vw,.95rem);line-height:1.3}
+#subscriptions .subscription-tabs button[aria-selected=true]{background:var(--gold-light);color:var(--graphite)}
+#subscriptions .subscription-tabs button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#subscriptions [hidden]{display:none!important}
+#subscriptions .subscription-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:clamp(.75rem,1.5vw,1rem)}
+#subscriptions th,#subscriptions td{padding:clamp(8px,1.8vw,16px);border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;overflow-wrap:normal}
+#subscriptions th:first-child{width:37%;text-align:left;overflow-wrap:break-word}
+#subscriptions thead th{background:var(--cream-soft);color:var(--gold-deep);font-weight:800}
+#subscriptions th small{display:block;font-weight:400;font-size:.78em;line-height:1.35;margin-top:4px;color:var(--muted)}
+#subscriptions tbody th{font-weight:600}
+#subscriptions td{white-space:nowrap;font-variant-numeric:tabular-nums}
+#subscriptions td:nth-child(n+3){color:var(--gold-deep);font-weight:700}
+#subscriptions tbody tr:last-child>*{border-bottom:0}
+@media(max-width:480px){#subscriptions .subscription-tabs{padding:8px;gap:4px}#subscriptions th,#subscriptions td{padding:10px 4px;font-size:clamp(.62rem,2.75vw,.8rem)}#subscriptions th:first-child{width:33%;padding-left:8px}#subscriptions th:last-child,#subscriptions td:last-child{padding-right:8px}}
+
 </style>
 <link href="https://www.kuptsovalaser.ru/" rel="canonical"/>
 <meta content="Лазерная эпиляция СПб, м. Бухарестская — KUPTSOVA.LASER" property="og:title"/>
@@ -1265,6 +1284,17 @@
 </div>
 </div>
 </section>
+<!-- ================= АБОНЕМЕНТЫ ================= -->
+<section class="section" id="subscriptions"><div class="container">
+<h2 class="section__title">Абонементы</h2>
+<p class="section__sub">5 процедур по цене 4 или 10 процедур по цене 8. Выберите подходящую зону или комплекс.</p>
+<div class="subscription-card">
+<div class="subscription-tabs" role="tablist" aria-label="Категории абонементов"><button type="button" role="tab" id="subscription-tab-0" aria-controls="subscription-panel-0" aria-selected="true" tabindex="0">Женские зоны</button><button type="button" role="tab" id="subscription-tab-1" aria-controls="subscription-panel-1" aria-selected="false" tabindex="-1">Комплексы</button><button type="button" role="tab" id="subscription-tab-2" aria-controls="subscription-panel-2" aria-selected="false" tabindex="-1">Мужские зоны</button></div>
+<div role="tabpanel" id="subscription-panel-0" aria-labelledby="subscription-tab-0"><table class="subscription-table"><thead><tr><th scope="col">Зона</th><th scope="col">1 визит</th><th scope="col">4+1<small>5 процедур</small></th><th scope="col">8+2<small>10 процедур</small></th></tr></thead><tbody><tr><th scope="row">Лицо</th><td>2 000 ₽</td><td>8 000 ₽</td><td>16 000 ₽</td></tr><tr><th scope="row">Декольте</th><td>1 000 ₽</td><td>4 000 ₽</td><td>8 000 ₽</td></tr><tr><th scope="row">Руки полностью</th><td>1 500 ₽</td><td>6 000 ₽</td><td>12 000 ₽</td></tr><tr><th scope="row">Руки до локтя</th><td>1 000 ₽</td><td>4 000 ₽</td><td>8 000 ₽</td></tr><tr><th scope="row">Подмышки</th><td>1 000 ₽</td><td>4 000 ₽</td><td>8 000 ₽</td></tr><tr><th scope="row">Спина</th><td>2 000 ₽</td><td>8 000 ₽</td><td>16 000 ₽</td></tr><tr><th scope="row">Поясница</th><td>1 000 ₽</td><td>4 000 ₽</td><td>8 000 ₽</td></tr><tr><th scope="row">Ягодицы</th><td>1 000 ₽</td><td>4 000 ₽</td><td>8 000 ₽</td></tr><tr><th scope="row">Бикини</th><td>2 500 ₽</td><td>10 000 ₽</td><td>20 000 ₽</td></tr><tr><th scope="row">Ноги полностью</th><td>3 500 ₽</td><td>14 000 ₽</td><td>28 000 ₽</td></tr><tr><th scope="row">Бёдра</th><td>2 000 ₽</td><td>8 000 ₽</td><td>16 000 ₽</td></tr><tr><th scope="row">Голени</th><td>2 000 ₽</td><td>8 000 ₽</td><td>16 000 ₽</td></tr></tbody></table></div>
+<div role="tabpanel" id="subscription-panel-1" aria-labelledby="subscription-tab-1" hidden><table class="subscription-table"><thead><tr><th scope="col">Комплекс</th><th scope="col">1 визит</th><th scope="col">4+1<small>5 процедур</small></th><th scope="col">8+2<small>10 процедур</small></th></tr></thead><tbody><tr><th scope="row">Комплекс XS<small>Бикини и голени</small></th><td>3 500 ₽</td><td>14 000 ₽</td><td>28 000 ₽</td></tr><tr><th scope="row">Комплекс S<small>Подмышки и бикини</small></th><td>3 000 ₽</td><td>12 000 ₽</td><td>24 000 ₽</td></tr><tr><th scope="row">Комплекс M<small>Подмышки, бикини, голени</small></th><td>4 200 ₽</td><td>16 800 ₽</td><td>33 600 ₽</td></tr><tr><th scope="row">Комплекс L<small>Бикини и ноги полностью</small></th><td>4 500 ₽</td><td>18 000 ₽</td><td>36 000 ₽</td></tr><tr><th scope="row">Комплекс XL<small>Подмышки, бикини и ноги полностью</small></th><td>5 500 ₽</td><td>22 000 ₽</td><td>44 000 ₽</td></tr></tbody></table></div>
+<div role="tabpanel" id="subscription-panel-2" aria-labelledby="subscription-tab-2" hidden><table class="subscription-table"><thead><tr><th scope="col">Зона</th><th scope="col">1 визит</th><th scope="col">4+1<small>5 процедур</small></th><th scope="col">8+2<small>10 процедур</small></th></tr></thead><tbody><tr><th scope="row">Подмышки</th><td>1 500 ₽</td><td>6 000 ₽</td><td>12 000 ₽</td></tr><tr><th scope="row">Грудь</th><td>2 000 ₽</td><td>8 000 ₽</td><td>16 000 ₽</td></tr><tr><th scope="row">Живот</th><td>2 000 ₽</td><td>8 000 ₽</td><td>16 000 ₽</td></tr><tr><th scope="row">Спина</th><td>3 000 ₽</td><td>12 000 ₽</td><td>24 000 ₽</td></tr><tr><th scope="row">Пах тотально</th><td>2 500 ₽</td><td>10 000 ₽</td><td>20 000 ₽</td></tr><tr><th scope="row">Руки полностью</th><td>3 000 ₽</td><td>12 000 ₽</td><td>24 000 ₽</td></tr><tr><th scope="row">Руки до или выше локтя</th><td>1 500 ₽</td><td>6 000 ₽</td><td>12 000 ₽</td></tr><tr><th scope="row">Ноги полностью</th><td>4 000 ₽</td><td>16 000 ₽</td><td>32 000 ₽</td></tr><tr><th scope="row">Бёдра</th><td>2 000 ₽</td><td>8 000 ₽</td><td>16 000 ₽</td></tr><tr><th scope="row">Голени</th><td>2 000 ₽</td><td>8 000 ₽</td><td>16 000 ₽</td></tr></tbody></table></div>
+</div></div></section>
+
 <!-- ================= ОБОРУДОВАНИЕ ================= -->
 <section class="section section--gray" id="equipment"><div class="container"><h2 class="section__title">Оборудование</h2><div class="machine">
 <div class="machine__image equipment-gallery" data-equipment-carousel role="region" aria-roledescription="карусель" aria-label="Фотографии оборудования HONKON PRO 1200">
@@ -1842,5 +1872,9 @@ if(equipmentCarousel){
 })();
 </script>
 <script type="text/javascript" src="https://dikidi.ru/assets/js/widget_record/widget2.min.js?v=1825777749"></script>
+
+<script>
+(function(){const root=document.getElementById('subscriptions');if(!root)return;const tabs=Array.from(root.querySelectorAll('[role=tab]'));function activate(i,focus){tabs.forEach((tab,j)=>{tab.setAttribute('aria-selected',String(i===j));tab.tabIndex=i===j?0:-1;document.getElementById(tab.getAttribute('aria-controls')).hidden=i!==j;});if(focus)tabs[i].focus();}tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>activate(i,false));tab.addEventListener('keydown',e=>{let j;if(e.key==='ArrowRight')j=(i+1)%tabs.length;else if(e.key==='ArrowLeft')j=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=tabs.length-1;else return;e.preventDefault();activate(j,true);});});})();
+</script>
 </body>
 </html>
