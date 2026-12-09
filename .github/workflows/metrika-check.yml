@@ -1,0 +1,36 @@
+name: Metrika API connection check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/metrika-check.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify read access without exposing statistics
+        env:
+          YANDEX_METRIKA_TOKEN: ${{ secrets.YANDEX_METRIKA_TOKEN }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, sys, json, urllib.request, urllib.parse, urllib.error
+          token = os.environ.get("YANDEX_METRIKA_TOKEN", "")
+          if not token:
+              sys.exit("Metrika secret is missing.")
+          query = urllib.parse.urlencode({"ids": "114984040", "metrics": "ym:s:visits", "date1": "yesterday", "date2": "yesterday"})
+          req = urllib.request.Request("https://api-metrika.yandex.net/stat/v1/data?" + query, headers={"Authorization": "OAuth " + token, "Accept": "application/json"})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  data = json.load(response)
+              if not isinstance(data.get("totals"), list):
+                  sys.exit("Unexpected reporting API response.")
+              print("Metrika reporting API: read access verified. No statistics printed.")
+          except urllib.error.HTTPError as exc:
+              sys.exit(f"Metrika API HTTP status: {exc.code}")
+          except Exception:
+              sys.exit("Metrika API connection or response check failed.")
+          PY
