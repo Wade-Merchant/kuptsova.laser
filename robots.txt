@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /yandex_bb689391460a691e.html
+Sitemap: https://www.kuptsovalaser.ru/sitemap.xml
