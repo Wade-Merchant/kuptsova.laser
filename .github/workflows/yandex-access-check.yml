@@ -30,13 +30,20 @@ jobs:
           def webmaster():
               base="https://api.webmaster.yandex.net/v4"
               key="YANDEX_WEBMASTER_TOKEN"
+              print("Webmaster: checking user endpoint")
               uid=get(base+"/user",key)["user_id"]
+              print("Webmaster: checking hosts endpoint")
               hosts=get(f"{base}/user/{uid}/hosts",key)["hosts"]
               matches=[h for h in hosts if urllib.parse.urlsplit(h.get("ascii_host_url") or h.get("unicode_host_url") or "").hostname in ("kuptsovalaser.ru","www.kuptsovalaser.ru") and h.get("verified") is True]
               if not matches: raise RuntimeError("verified studio host not found")
               for h in matches:
-                  hid=urllib.parse.quote(h["host_id"],safe="")
-                  result=get(f"{base}/user/{uid}/hosts/{hid}/summary",key)
+                  hid=urllib.parse.quote(h["host_id"],safe=":")
+                  print("Webmaster: checking verified host summary")
+                  try:
+                      result=get(f"{base}/user/{uid}/hosts/{hid}/summary",key)
+                  except urllib.error.HTTPError as exc:
+                      if exc.code != 404: raise
+                      result=get(f"{base}/user/{uid}/hosts/{hid}/summary/",key)
                   if not isinstance(result,dict): raise RuntimeError("unexpected summary response")
           failed=False
           for name,check in [("Metrika",metrika),("Webmaster",webmaster)]:
