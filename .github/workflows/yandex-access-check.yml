@@ -1,0 +1,53 @@
+name: Yandex analytics access check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/yandex-access-check.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify both read APIs without exposing data
+        env:
+          YANDEX_METRIKA_TOKEN: ${{ secrets.YANDEX_METRIKA_TOKEN }}
+          YANDEX_WEBMASTER_TOKEN: ${{ secrets.YANDEX_WEBMASTER_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,urllib.error,sys
+          def get(url,key):
+              token=os.environ.get(key)
+              if not token: raise RuntimeError("missing secret")
+              req=urllib.request.Request(url,headers={"Authorization":"OAuth "+token,"Accept":"application/json"})
+              with urllib.request.urlopen(req,timeout=25) as res:
+                  return json.load(res)
+          def metrika():
+              q=urllib.parse.urlencode({"ids":"114984040","metrics":"ym:s:visits","date1":"yesterday","date2":"yesterday"})
+              assert isinstance(get("https://api-metrika.yandex.net/stat/v1/data?"+q,"YANDEX_METRIKA_TOKEN").get("totals"),list)
+          def webmaster():
+              base="https://api.webmaster.yandex.net/v4"
+              key="YANDEX_WEBMASTER_TOKEN"
+              uid=get(base+"/user",key)["user_id"]
+              hosts=get(f"{base}/user/{uid}/hosts",key)["hosts"]
+              matches=[h for h in hosts if urllib.parse.urlsplit(h.get("ascii_host_url") or h.get("unicode_host_url") or "").hostname in ("kuptsovalaser.ru","www.kuptsovalaser.ru") and h.get("verified") is True]
+              if not matches: raise RuntimeError("verified studio host not found")
+              for h in matches:
+                  hid=urllib.parse.quote(h["host_id"],safe="")
+                  result=get(f"{base}/user/{uid}/hosts/{hid}/summary",key)
+                  if not isinstance(result,dict): raise RuntimeError("unexpected summary response")
+          failed=False
+          for name,check in [("Metrika",metrika),("Webmaster",webmaster)]:
+              try:
+                  check()
+                  print(name+": read access verified")
+              except urllib.error.HTTPError as exc:
+                  print(f"{name}: HTTP {exc.code}")
+                  failed=True
+              except Exception:
+                  print(name+": verification failed (missing secret, verified host, or unexpected response)")
+                  failed=True
+          sys.exit(int(failed))
+          PY
