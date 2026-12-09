@@ -580,6 +580,9 @@
   ]
 }
   </script>
+<style>
+.analytics-consent[hidden]{display:none!important}.analytics-consent{position:fixed;bottom:16px;left:16px;right:16px;z-index:900;margin-inline:auto;max-width:640px;background:var(--cream-card);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 8px 36px #0003;font-size:.9rem}.analytics-consent p{margin:0 0 12px}.analytics-consent-actions{display:flex;gap:8px;flex-wrap:wrap}.analytics-consent-actions .btn{flex:1 1 160px}.analytics-settings{background:none;border:0;padding:0;color:var(--gold-light);text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:.9rem;text-align:left}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#top">
@@ -1753,11 +1756,16 @@
 <a href="#privacy-document" data-legal-open="privacy-document">Политика конфиденциальности</a>
 <a href="#offer-document" data-legal-open="offer-document">Публичная оферта на оказание услуг</a>
 <a href="#cookie-document" data-legal-open="cookie-document">Информация об использовании Cookie</a>
+<button type="button" class="analytics-settings" id="analytics-settings">Настройки аналитики</button>
 </div>
 
 <p class="footer__legal">Имеются противопоказания. Необходима консультация специалиста. Информация на сайте не является публичной офертой.<br>© 2026 KUPTSOVA.LASER. Все права защищены.</p>
 </div>
 </footer>
+<section class="analytics-consent" id="analytics-consent" aria-label="Настройки аналитических Cookie" hidden>
+<p>С вашего согласия мы используем Яндекс Метрику для анализа посещений и переходов к записи. Вы можете отказаться от аналитики — сайт и онлайн-запись останутся доступны. Подробнее: <a href="#cookie-document" data-legal-open="cookie-document">информация о Cookie</a>.</p>
+<div class="analytics-consent-actions"><button type="button" class="btn btn--gold btn--small" id="analytics-accept">Разрешить аналитику</button><button type="button" class="btn btn--dark btn--small" id="analytics-reject">Отказаться</button></div>
+</section>
 <dialog class="legal-document" id="offer-document" aria-labelledby="offer-document-title"><div class="legal-document__top"><button type="button" data-legal-close aria-label="Закрыть документ" autofocus>Закрыть ×</button></div><article class="legal-document__body"><h2 id="offer-document-title">Публичная оферта на оказание услуг</h2><p>Документ готовится к публикации. Условия оказания услуг можно уточнить у Исполнителя.</p></article></dialog>
 <dialog class="legal-document" id="cookie-document" aria-labelledby="cookie-document-title"><div class="legal-document__top"><button type="button" data-legal-close aria-label="Закрыть документ" autofocus>Закрыть ×</button></div><article class="legal-document__body"><h2 id="cookie-document-title">Информация об использовании файлов Cookie</h2>
 <p><strong>Дата последнего обновления: 09.12.2026</strong></p>
@@ -1766,7 +1774,7 @@
 <h3>2. Что такое Cookie</h3>
 <p>Cookie — небольшие файлы, сохраняемые в браузере пользователя, которые могут использоваться для обеспечения работы интернет-сервисов, сохранения настроек и обработки технической информации.</p>
 <h3>3. Использование Cookie на сайте</h3>
-<p>На дату обновления в исходном коде сайта не обнаружены системы веб-аналитики и рекламные пиксели. Подключение Яндекс Метрики планируется; до её запуска будут уточнены настройки Cookie и обеспечено получение согласия, если оно требуется.</p>
+<p>Сайт использует Яндекс Метрику (счётчик № 114984040) для анализа посещаемости, источников переходов, кликов и переходов к онлайн-записи. Счётчик загружается только после разрешения посетителя. Могут обрабатываться IP-адрес, идентификаторы Cookie, сведения о браузере и устройстве, адреса страниц, источники переходов и действия на сайте. Вебвизор не включён в установленном коде. Условия сервиса: <a href="https://yandex.ru/legal/metrica_term/">Яндекс Метрика</a>. Согласие можно отозвать через ссылку «Настройки аналитики» в подвале сайта; отказ не ограничивает доступ к сайту и записи. Ранее сохранённые Cookie можно удалить в браузере.</p>
 <p>На сайте используются следующие сторонние сервисы:</p>
 <ul><li><strong>DIKIDI Business</strong> — для обеспечения онлайн-записи на услуги студии. Сервис может использовать собственные файлы Cookie. При открытии окна онлайн-записи пользователю предоставляется уведомление сервиса об использовании Cookie.</li><li><strong>ReviewLab</strong> — для отображения отзывов клиентов. Сервис может обрабатывать технические данные посетителей и использовать файлы Cookie.</li></ul>
 <p>Обработка данных указанными сервисами осуществляется в соответствии с их собственными политиками конфиденциальности и применимым законодательством.</p>
@@ -1903,5 +1911,50 @@ if(equipmentCarousel){
 (function(){const root=document.getElementById('subscriptions');if(!root)return;const tabs=Array.from(root.querySelectorAll('[role=tab]'));function activate(i,focus){tabs.forEach((tab,j)=>{tab.setAttribute('aria-selected',String(i===j));tab.tabIndex=i===j?0:-1;document.getElementById(tab.getAttribute('aria-controls')).hidden=i!==j;});if(focus)tabs[i].focus();}tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>activate(i,false));tab.addEventListener('keydown',e=>{let j;if(e.key==='ArrowRight')j=(i+1)%tabs.length;else if(e.key==='ArrowLeft')j=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=tabs.length-1;else return;e.preventDefault();activate(j,true);});});})();
 </script>
 <script>(function(){document.querySelectorAll('[data-legal-open]').forEach(link=>{const dialog=document.getElementById(link.dataset.legalOpen);if(!dialog)return;link.addEventListener('click',e=>{if(typeof dialog.showModal!=='function')return;e.preventDefault();dialog.showModal();dialog.scrollTop=0;document.body.classList.add('legal-document-open');});dialog.querySelector('[data-legal-close]').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});dialog.addEventListener('close',()=>{document.body.classList.remove('legal-document-open');link.focus();});});})();</script>
+<script>
+(function(){
+  'use strict';
+  const id=114984040,key='kuptsova_analytics_choice_v1';
+  const panel=document.getElementById('analytics-consent');
+  let choice=null,started=false;
+  try{choice=localStorage.getItem(key);}catch(e){}
+  function start(){
+    if(started||choice!=='allow')return;
+    started=true;
+    (function(m,e,t,r,i,k,a){
+      m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+      m[i].l=1*new Date();
+      for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r)return;}
+      k=e.createElement(t);a=e.getElementsByTagName(t)[0];k.async=1;k.src=r;a.parentNode.insertBefore(k,a);
+    })(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=114984040','ym');
+    window.ym(id,'init',{ssr:true,clickmap:true,accurateTrackBounce:true,trackLinks:true,webvisor:false,referrer:document.referrer,url:location.href});
+  }
+  function choose(value){
+    choice=value;
+    let saved=false;
+    try{localStorage.setItem(key,value);saved=localStorage.getItem(key)===value;}catch(e){}
+    panel.hidden=true;
+    if(value==='allow'){start();return;}
+    if(started){
+      try{window.ym(id,'destruct');}catch(e){}
+      if(saved)location.reload();
+    }
+  }
+  document.getElementById('analytics-accept').addEventListener('click',()=>choose('allow'));
+  document.getElementById('analytics-reject').addEventListener('click',()=>choose('deny'));
+  document.getElementById('analytics-settings').addEventListener('click',()=>{panel.hidden=false;document.getElementById('analytics-accept').focus();});
+  if(choice==='allow')start();else if(choice!=='deny')panel.hidden=false;
+  document.addEventListener('click',function(event){
+    if(choice!=='allow'||!started||typeof window.ym!=='function')return;
+    const a=event.target.closest('a[href]');if(!a)return;
+    const href=a.getAttribute('href');let goal;
+    if(/^https?:\/\/(?:www\.)?dikidi\.(?:net|ru)(?:\/|$)/i.test(href))goal='booking_click';
+    else if(/^tel:/i.test(href))goal='phone_click';
+    else if(/^https?:\/\/(?:www\.)?t\.me\//i.test(href))goal='telegram_click';
+    else if(/^https?:\/\/(?:www\.)?vk\.(?:ru|com)\//i.test(href))goal='vk_click';
+    if(goal)window.ym(id,'reachGoal',goal);
+  },true);
+})();
+</script>
 </body>
 </html>
