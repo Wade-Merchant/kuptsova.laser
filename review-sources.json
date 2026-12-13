@@ -13,7 +13,7 @@
     "fallback": true
   },
   "VK": {
-    "state": "redirect_m.vk.ru",
+    "state": "landing_page",
     "fallback": true
   },
   "Google": {
