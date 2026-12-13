@@ -67,3 +67,31 @@ test('owner diagnostic verifies replies received in reverse order',async t=>{
  t.after(()=>{server.close();db.close()});
  assert.equal(await checkDialogs(server.address().port,2000,10),true);
 });
+
+test('Telegram diagnostics distinguish network stages and HTTP denial, redact secrets',async()=>{
+ const {telegramCall}=await import('./relay.mjs');
+ const {EventEmitter}=await import('node:events');
+ const {Readable}=await import('node:stream');
+ function mock(status){
+  return opts=>{
+   assert.equal(opts.hostname,'api.telegram.org');
+   assert.equal(opts.family,4);
+   const r=new EventEmitter();
+   r.destroy=()=>{};
+   r.end=()=>{
+    const s=new EventEmitter();
+    s.connecting=true;
+    r.emit('socket',s);
+    s.emit('lookup',null);
+    if(!status)return r.emit('error',Object.assign(Error('sensitive'),{code:'ETIMEDOUT'}));
+    s.emit('connect');s.emit('secureConnect');
+    r.emit('response',Object.assign(Readable.from(['{"ok":true,"result":42}']),{statusCode:status}));
+   };
+   return r;
+  };
+ }
+ const call=status=>telegramCall('sensitive','getMe',{},mock(status));
+ await assert.rejects(call(0),{message:/^Telegram getMe TCP ETIMEDOUT [0-9]+ms$/});
+ await assert.rejects(call(401),{message:/^Telegram getMe HTTP 401 [0-9]+ms$/});
+ assert.equal(await call(200),42);
+});

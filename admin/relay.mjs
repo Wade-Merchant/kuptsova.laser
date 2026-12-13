@@ -1,3 +1,4 @@
+import {request as httpsRequest} from 'node:https';
 import {createServer} from 'node:http';
 import {randomBytes, createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
@@ -124,6 +125,58 @@ export async function checkDialogs(port, timeout=300000, interval=3000) {
   return false;
 }
 
+// Never log requests, URLs, response bodies, or original exceptions.
+export function telegramCall(token, method, params, transport=httpsRequest) {
+  const started=Date.now();
+  const timeout=method==='getUpdates'?40000:method==='getMe'?20000:9000;
+  let stage='DNS', finished=false;
+  return new Promise((resolve,reject)=>{
+    const req=transport({
+      hostname:'api.telegram.org',family:4,method:'POST',
+      path:'/bot'+token+'/'+method,headers:{'Content-Type':'application/json'}
+    });
+    function fail(reason) {
+      if(finished)return;
+      finished=true;
+      clearTimeout(timer);
+      reject(new Error('Telegram '+method+' '+stage+' '+reason+' '+(Date.now()-started)+'ms'));
+      req.destroy();
+    }
+    const timer=setTimeout(()=>fail('TIMEOUT'),timeout);
+    req.once('socket',socket=>{
+      if(!socket.connecting){stage='response';return;}
+      socket.once('lookup',err=>{if(!err)stage='TCP';});
+      socket.once('connect',()=>{stage='TLS';});
+      socket.once('secureConnect',()=>{stage='response';});
+    });
+    req.once('error',err=>{
+      const known=['ENOTFOUND','EAI_AGAIN','ENETUNREACH','EHOSTUNREACH','ECONNRESET',
+        'ETIMEDOUT','ECONNREFUSED','CERT_HAS_EXPIRED','ERR_TLS_CERT_ALTNAME_INVALID',
+        'UNABLE_TO_VERIFY_LEAF_SIGNATURE','SELF_SIGNED_CERT_IN_CHAIN','EPIPE'];
+      fail(known.includes(err.code)?err.code:'CONNECTION_ERROR');
+    });
+    req.once('response',res=>{
+      stage='HTTP';
+      res.on('error',()=>fail('INTERRUPTED'));
+      if(res.statusCode!==200){res.resume();return fail(String(res.statusCode));}
+      stage='body';
+      let raw='';
+      res.setEncoding('utf8');
+      res.on('data',part=>{raw+=part;if(raw.length>8000000)fail('TOO_LARGE');});
+      res.once('end',()=>{
+        if(finished)return;
+        let reply;
+        try{reply=JSON.parse(raw);}catch{return fail('INVALID_JSON');}
+        if(!reply?.ok)return fail('API_ERROR');
+        finished=true;
+        clearTimeout(timer);
+        resolve(reply.result);
+      });
+    });
+    req.end(JSON.stringify(params));
+  });
+}
+
 async function run() {
   process.umask(0o077);
   const port=Number(process.env.PORT || 8787);
@@ -145,17 +198,12 @@ async function run() {
   }
   let ready=false;
   async function api(method,params) {
-    const r=await fetch('https://api.telegram.org/bot'+token+'/'+method,{
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params),
-      signal:AbortSignal.timeout(method==='getUpdates'?35000:9000),redirect:'error'
-    });
-    if (!r.ok) {
-      console.error('Telegram',method,'HTTP',r.status);
+    try {return await telegramCall(token,method,params);}
+    catch(err) {
+      console.error(/^Telegram (getMe|getUpdates|sendMessage) [A-Za-z]+ [A-Z0-9_]+ [0-9]+ms$/.test(err.message)
+        ?err.message:'Telegram transport error');
       throw Error('Telegram unavailable');
     }
-    const data=await r.json();
-    if (!r.ok || !data.ok) throw Error('Telegram unavailable');
-    return data.result;
   }
   const db=new DatabaseSync(process.env.CHAT_DB || ':memory:');
   const {server,receive}=relay(db,owner,api,()=>ready);
@@ -165,7 +213,6 @@ async function run() {
     try {
       bot=await api('getMe',{});
     } catch {
-      console.error('Telegram getMe failed. Check network and bot credentials.');
       await delay(30000);
       continue;
     }
