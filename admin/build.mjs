@@ -1,4 +1,4 @@
-import {mkdirSync,copyFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,mkdirSync,copyFileSync,writeFileSync} from 'node:fs';
 
 const manifest = {
   version: 2,
@@ -20,3 +20,12 @@ mkdirSync('dist/.onreza',{recursive:true});
 mkdirSync('dist/server',{recursive:true});
 copyFileSync('relay.mjs','dist/server/relay.mjs');
 writeFileSync('dist/.onreza/manifest.json', JSON.stringify(manifest,null,2));
+
+// Validate the packaged entry before the platform receives the deployment.
+const output = JSON.parse(readFileSync('dist/.onreza/manifest.json', 'utf8'));
+const server = output.layers.find(layer => layer.target === 'COMPUTE');
+const entry = 'dist/' + server.directory + '/' + server.entry;
+if (!readFileSync(entry).equals(readFileSync('relay.mjs'))) {
+  throw Error('Packaged relay does not match the source');
+}
+console.log('Verified ONREZA Compute entry:', entry, 'Build Node:', process.version);
