@@ -1,0 +1,125 @@
+import {createServer} from 'node:http';
+import {randomBytes, createHash} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
+import {setTimeout as delay} from 'node:timers/promises';
+
+const origins = new Set(['https://www.kuptsovalaser.ru','https://kuptsovalaser.ru']);
+const hash = value => createHash('sha256').update(value).digest('hex');
+const ttl = 24 * 3600000;
+
+export function relay(db, owner, api) {
+  if (!Number.isSafeInteger(owner) || owner <= 0) throw Error('Invalid owner');
+  db.exec(`
+    PRAGMA foreign_keys=ON;
+    PRAGMA secure_delete=ON;
+    CREATE TABLE IF NOT EXISTS chats(id TEXT PRIMARY KEY, label TEXT UNIQUE, expires INTEGER);
+    CREATE TABLE IF NOT EXISTS routes(mid INTEGER PRIMARY KEY, id TEXT REFERENCES chats ON DELETE CASCADE);
+    CREATE TABLE IF NOT EXISTS replies(seq INTEGER PRIMARY KEY AUTOINCREMENT, mid INTEGER UNIQUE,
+      id TEXT REFERENCES chats ON DELETE CASCADE, body TEXT);
+  `);
+  const query = sql => db.prepare(sql);
+  const clean = () => query('DELETE FROM chats WHERE expires<=?').run(Date.now());
+  clean();
+  const timer = setInterval(clean,60000);
+  timer.unref();
+  const limits = new Map();
+  function allow(key,max) {
+    const now = Date.now();
+    if (limits.size > 5000) {
+      for (const [k,v] of limits) if (now >= v.until) limits.delete(k);
+      if (limits.size > 5000 && !limits.has(key)) return false;
+    }
+    if (!limits.has(key) || limits.get(key).until <= now)
+      limits.set(key,{until:now+60000,count:0});
+    return ++limits.get(key).count <= max;
+  }
+  function receive({message:m}) {
+    if (m?.chat?.type !== 'private' || m.chat.id !== owner || m.from?.id !== owner ||
+        !m.text?.trim() || m.forward_origin || m.via_bot || !m.reply_to_message) return;
+    query(`INSERT OR IGNORE INTO replies(mid,id,body)
+      SELECT ?,id,? FROM routes JOIN chats USING(id) WHERE mid=? AND expires>?`)
+      .run(m.message_id,m.text,m.reply_to_message.message_id,Date.now());
+  }
+  const server = createServer(async (req,res)=>{
+    const done = (status,data={})=>{
+      res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin'});
+      res.end(JSON.stringify(data));
+    };
+    try {
+      if (req.method==='GET' && req.url==='/health') return done(200,{ok:true});
+      if (!origins.has(req.headers.origin)) return done(403);
+      res.setHeader('Access-Control-Allow-Origin',req.headers.origin);
+      res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization');
+      res.setHeader('Access-Control-Allow-Methods','POST');
+      if (req.method==='OPTIONS') return done(204);
+      if (req.method!=='POST' || req.headers['content-type']!=='application/json') return done(400);
+      const ip = req.headers['x-real-ip'] || req.socket.remoteAddress;
+      if (!allow('all:'+ip,140)) return done(429);
+      let body='';
+      req.setEncoding('utf8');
+      for await (const part of req) {
+        body+=part;
+        if (body.length>3000) return done(413);
+      }
+      let data;
+      try {data=JSON.parse(body);} catch {return done(400);}
+      if (req.url==='/start') {
+        if (!allow('start:'+ip,6) || !allow('new',60)) return done(429);
+        const key=randomBytes(32).toString('hex');
+        query('INSERT INTO chats VALUES(?,?,?)').run(hash(key),randomBytes(5).toString('hex'),Date.now()+ttl);
+        return done(200,{key});
+      }
+      const key=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization)?.[1];
+      if (!key) return done(401);
+      const id=hash(key);
+      const chat=query('SELECT label FROM chats WHERE id=? AND expires>?').get(id,Date.now());
+      if (!chat) return done(401);
+      if (req.url==='/poll') {
+        if (!Number.isSafeInteger(data?.after) || data.after<0) return done(400);
+        return done(200,{items:query('SELECT seq,body FROM replies WHERE id=? AND seq>? ORDER BY seq LIMIT 25').all(id,data.after)});
+      }
+      if (req.url!=='/send' || typeof data?.text!=='string' || !data.text.trim() || data.text.length>400) return done(400);
+      if (!allow('send:'+ip,12) || !allow('total',30)) return done(429);
+      const result=await api('sendMessage',{
+        chat_id:owner, text:'Сайт · Диалог #'+chat.label+'\n\n'+data.text.trim(),
+        protect_content:true, link_preview_options:{is_disabled:true}, disable_notification:false
+      });
+      if (!(result?.message_id>0) || result.chat?.id!==owner) return done(502);
+      query('INSERT INTO routes VALUES(?,?)').run(result.message_id,id);
+      return done(200,{ok:true});
+    } catch {done(502);}
+  });
+  server.on('close',()=>clearInterval(timer));
+  return {server,receive};
+}
+
+if (import.meta.main) {
+  process.umask(0o077);
+  const token=process.env.TELEGRAM_BOT_TOKEN;
+  if (!/^9090647041:[\w-]{30,}$/.test(token)) throw Error('Check server secret');
+  async function api(method,params) {
+    const r=await fetch('https://api.telegram.org/bot'+token+'/'+method,{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params),
+      signal:AbortSignal.timeout(method==='getUpdates'?35000:9000),redirect:'error'
+    });
+    const data=await r.json();
+    if (!r.ok || !data.ok) throw Error('Telegram unavailable');
+    return data.result;
+  }
+  const db=new DatabaseSync(process.env.CHAT_DB);
+  const {server,receive}=relay(db,Number(process.env.MASTER_ID),api);
+  try {
+    const bot=await api('getMe',{});
+    if (bot.username!=='KuptsovaLaserAdminBot' || bot.can_join_groups) throw Error();
+  } catch {console.error('Check Telegram access and group settings');process.exit(1);}
+  server.listen(Number(process.env.PORT || 8787),process.env.HOST || '127.0.0.1');
+  let offset=0;
+  for (;;) {
+    try {
+      for (const update of await api('getUpdates',{offset,timeout:25,allowed_updates:['message']})) {
+        receive(update);
+        offset=update.update_id+1;
+      }
+    } catch {console.error('Telegram polling failed');await delay(5000);}
+  }
+}

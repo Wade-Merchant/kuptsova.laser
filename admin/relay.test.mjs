@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {relay} from './relay.mjs';
+import {once} from 'node:events';
+
+test('private replies, access restrictions, limits and failure handling', async t=>{
+ const db=new DatabaseSync(':memory:');
+ const sent=[];
+ const {server,receive}=relay(db,42,async (method,p)=>{
+   if(p.text.endsWith('offline'))throw Error('private');
+   sent.push({method,...p});
+   return {message_id:sent.length,chat:{id:42}};
+ });
+ server.listen(0,'127.0.0.1');
+ await once(server,'listening');
+ t.after(()=>{server.close();db.close();});
+ const post=async(path,key='',data={},origin='https://www.kuptsovalaser.ru')=>{
+   const r=await fetch('http://127.0.0.1:'+server.address().port+'/'+path,{
+     method:'POST',headers:{origin,authorization:'Bearer '+key,'content-type':'application/json'},
+     body:JSON.stringify(data)
+   });
+   assert.equal(r.headers.get('cache-control'),'no-store');
+   return {status:r.status,...await r.json()};
+ };
+ const {key:a}=await post('start'),{key:b}=await post('start');
+ assert.notEqual(a,b);
+ assert.equal((await post('start','',{},'https://example.org')).status,403);
+ assert.equal((await post('poll','a'.repeat(64),{after:0})).status,401);
+ assert.equal((await post('send',a,{text:'x'.repeat(401)})).status,400);
+ for(const key of [a,b])assert.equal((await post('send',key,{text:'Q'})).ok,true);
+ assert.notEqual(sent[0].text,sent[1].text);
+ assert.ok(sent.every(m=>m.method==='sendMessage' && m.chat_id===42 && !m.disable_notification && !m.text.includes(a)));
+ const reply=(mid,text,overrides={})=>receive({message:{chat:{id:42,type:'private'},from:{id:42},
+   message_id:mid+100,reply_to_message:{message_id:mid},text,...overrides}});
+ reply(1,'foreign',{from:{id:11}});
+ reply(1,'group',{chat:{id:42,type:'group'}});
+ reply(1,'unlinked',{reply_to_message:null});
+ reply(99,'missing');
+ reply(2,'B');reply(1,'A');reply(1,'A');
+ const items=async(key,after=0)=>(await post('poll',key,{after})).items;
+ assert.deepEqual((await items(a)).map(i=>i.body),['A']);
+ assert.deepEqual((await items(b)).map(i=>i.body),['B']);
+ assert.deepEqual(await items(a,(await items(a))[0].seq),[]);
+ assert.deepEqual(await post('send',a,{text:'offline'}),{status:502});
+ for(let i=0;i<4;i++)await post('start');
+ assert.equal((await post('start')).status,429);
+ db.exec('UPDATE chats SET expires=0');
+ assert.equal((await post('poll',a,{after:0})).status,401);
+});

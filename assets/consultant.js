@@ -1,4 +1,4 @@
-/* KUPTSOVA consultant: local deterministic engine. No network, storage or paid API. */
+/* KUPTSOVA consultant: local deterministic engine. Optional explicit handoff to master. */
 (() => {
 'use strict';
 const FAQ=[
@@ -90,17 +90,100 @@ function respond(raw){
  return ['Не хочу вводить вас в заблуждение. Этот вопрос лучше уточнить у мастера.','contact'];
 }
 const style=document.createElement('style');style.textContent='#kc{position:fixed;right:18px;bottom:18px;z-index:90;font:inherit;color:#2e2e2e}#kc *{box-sizing:border-box}#kc [hidden]{display:none!important}#kc button,#kc a{font:inherit;cursor:pointer}#kc-launch,#kc-send{background:#1c1c1c;color:#f2d27a;border:1px solid #d4a017;border-radius:999px;padding:12px 18px;font-weight:700;min-height:44px}#kc-panel{width:min(360px,calc(100vw - 36px));height:min(540px,calc(100dvh - 100px));background:#fdf7ec;display:flex;flex-direction:column;border:1px solid #d4a017;border-radius:18px;box-shadow:0 12px 40px #0003;overflow:hidden;margin-bottom:10px}#kc-head{display:flex;align-items:center;gap:8px;background:#1c1c1c;color:#f2d27a;padding:12px}#kc-head strong{flex:1}#kc-head small{display:block;color:#fff;font-size:12px}#kc-head button{background:transparent;color:#fff;border:0;min-height:44px;min-width:44px}#kc-log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}#kc-log p{margin:0;padding:10px 12px;background:#fff;border-radius:12px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}#kc-log .kc-user{align-self:flex-end;background:#e8d8ae}#kc-log .kc-action{display:block;text-align:center;padding:9px;border:1px solid #b99a55;border-radius:10px;background:#fff;color:#513900;text-decoration:none;font-size:14px;min-height:44px}#kc-form{display:flex;gap:6px;padding:10px}#kc-input{min-width:0;flex:1;border:1px solid #c8b994;border-radius:10px;padding:8px;font:inherit;background:#fff}#kc-note{font-size:11px;padding:0 10px 10px;color:#665d53}#kc-quick{display:flex;flex-wrap:wrap;gap:5px;padding:0 10px 8px}#kc-quick button{background:#fff;border:1px solid #b99a55;border-radius:12px;padding:6px 9px;font-size:12px;min-height:36px}@media(max-width:600px){#kc{right:10px;bottom:10px}#kc-panel{width:calc(100vw - 20px);height:min(620px,calc(100dvh - 84px))}#kc-launch{font-size:13px;padding:9px 13px}}';document.head.append(style);
-const root=document.createElement('aside');root.id='kc';root.setAttribute('aria-label','Виртуальный консультант');
-root.innerHTML='<section id="kc-panel" hidden aria-label="Диалог с консультантом"><header id="kc-head"><strong>KUPTSOVA AI<small>Виртуальный консультант</small></strong><button type="button" id="kc-reset" aria-label="Начать новый диалог">↻</button><button type="button" id="kc-close" aria-label="Закрыть чат">✕</button></header><div id="kc-log" role="log" aria-live="polite"></div><div id="kc-quick"><button type="button">Первый визит</button><button type="button">Подобрать комплекс</button><button type="button">Как подготовиться?</button><button type="button">Связь с мастером</button></div><form id="kc-form"><input id="kc-input" aria-label="Ваш вопрос" placeholder="Напишите вопрос…" maxlength="400" autocomplete="off"><button id="kc-send" type="submit" aria-label="Отправить">➤</button></form><div id="kc-note">Автоматические ответы. Не вводите личные и медицинские данные. Чат не заменяет консультацию врача.</div></section><button id="kc-launch" type="button" aria-expanded="false" aria-controls="kc-panel">Задать вопрос</button>';
+const root=document.createElement('aside');root.id='kc';root.classList.add('ym-hide-content');root.setAttribute('aria-label','Виртуальный консультант');
+root.innerHTML='<section id="kc-panel" hidden aria-label="Диалог с консультантом"><header id="kc-head"><strong>KUPTSOVA AI<small>Виртуальный консультант</small></strong><button type="button" id="kc-reset" aria-label="Начать новый диалог">↻</button><button type="button" id="kc-close" aria-label="Закрыть чат">✕</button></header><div id="kc-log" role="log" aria-live="polite"></div><div id="kc-quick"><button type="button">Первый визит</button><button type="button">Подобрать комплекс</button><button type="button">Как подготовиться?</button><button type="button">Связь с мастером</button></div><form id="kc-form"><input id="kc-input" class="ym-disable-keys" aria-label="Ваш вопрос" placeholder="Напишите вопрос…" maxlength="400" autocomplete="off"><button id="kc-send" type="submit" aria-label="Отправить">➤</button></form><div id="kc-note">Автоматические ответы. Не вводите личные и медицинские данные. Чат не заменяет консультацию врача.</div></section><button id="kc-launch" type="button" aria-expanded="false" aria-controls="kc-panel">Задать вопрос</button>';
 document.body.append(root);
 const $=id=>root.querySelector('#kc-'+id),log=$('log');
 function add(text,user=false){const p=document.createElement('p');p.textContent=text;if(user)p.className='kc-user';log.append(p);log.scrollTop=log.scrollHeight;}
 function link(text,href){const a=document.createElement('a');a.textContent=text;a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.className='kc-action';log.append(a);log.scrollTop=log.scrollHeight;}
-function submit(text){if(!text.trim())return;add(text,true);const [answer,action]=respond(text);add(answer);if(action==='contact'){link('Написать в Telegram','https://t.me/ianakuptsova');link('Написать ВКонтакте','https://vk.me/kuptsova.laser');}if(action==='booking')link('Записаться онлайн','https://dikidi.net/#widget=224211');if(action==='category'){for(const name of ['Женский прайс','Мужской прайс']){const b=document.createElement('button');b.type='button';b.className='kc-action';b.textContent=name;b.onclick=()=>submit(name);log.append(b);}}log.scrollTop=log.scrollHeight;}
-function reset(){log.replaceChildren();category='';pending='';add('Здравствуйте! 🤍 Я виртуальный консультант студии KUPTSOVA.LASER. Помогу подобрать процедуру, узнать стоимость и подготовиться к посещению.');}
-function toggle(open){$('panel').hidden=!open;$('launch').setAttribute('aria-expanded',String(open));if(open){if(!log.children.length)reset();$('input').focus();}else $('launch').focus();}
+const endpoint=document.currentScript?.dataset.chatApi;
+let live=null;
+const title=$('head').querySelector('small'), note=$('note');
+const defaultNote=note.textContent, defaultTitle=title.textContent, launch=$('launch').textContent;
+async function request(path,data,key){
+ const headers={'Content-Type':'application/json'};
+ if(key)headers.Authorization='Bearer '+key;
+ const res=await fetch(endpoint+path,{method:'POST',headers,body:JSON.stringify(data),
+  credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+ if(!res.ok)throw Error(String(res.status));
+ return res.json();
+}
+function stopLive(){
+ clearTimeout(live?.timer);
+ live=null;
+ title.textContent=defaultTitle;
+ note.textContent=defaultNote;
+ $('quick').hidden=false;
+ $('input').disabled=$('send').disabled=false;
+ $('input').value='';
+ $('launch').textContent=launch;
+}
+function failure(err){
+ if(err.message==='401'){stopLive();add('Сеанс завершён. Начните новый диалог с мастером.');return;}
+ if(err.message==='429'){add('Слишком много сообщений. Попробуйте через минуту.');return;}
+ add('Нет подтверждения от Telegram. Проверьте связь или напишите мастеру напрямую.');
+ link('Написать в Telegram','https://t.me/ianakuptsova');
+}
+async function poll(s){
+ try{
+  const {items}=await request('/poll',{after:s.after},s.key);
+  if(live!==s)return;
+  title.textContent='Чат с мастером';
+  for(const item of items){
+   add('Мастер · '+item.body);
+   s.after=item.seq;
+   if($('panel').hidden)$('launch').textContent='Ответ мастера •';
+  }
+ }catch(err){
+  if(live!==s)return;
+  if(err.message==='401')return failure(err);
+  title.textContent='Восстанавливаем связь…';
+ }
+ if(live===s)s.timer=setTimeout(()=>poll(s),4000);
+}
+async function deliver(text){
+ const s=live;
+ if(!text.trim() || s.busy)return;
+ s.busy=true;
+ $('input').disabled=$('send').disabled=true;
+ try{
+  if(!s.key)s.key=(await request('/start',{})).key;
+  await request('/send',{text},s.key);
+  if(live!==s)return;
+  add(text,true);
+  $('input').value='';
+  if(!s.polling){s.polling=true;add('Сообщение отправлено в Telegram мастера. Ответ появится здесь.');poll(s);}
+ }catch(err){if(live===s)failure(err);}
+ finally{
+  if(live===s){
+   s.busy=false;
+   $('input').disabled=$('send').disabled=false;
+   if(!$('panel').hidden)$('input').focus();
+  }
+ }
+}
+function offerLive(){
+ if(!endpoint || !endpoint.startsWith('https://'))return;
+ const b=document.createElement('button');
+ b.type='button';b.className='kc-action';b.textContent='Написать мастеру здесь';
+ b.onclick=()=>{
+  if(live)return;
+  live={after:0};
+  log.replaceChildren();
+  $('quick').hidden=true;
+  $('input').value='';
+  title.textContent='Чат с мастером';
+  note.textContent='Не указывайте личные и медицинские данные. Вернуться к консультанту — ↻';
+  add('Здравствуйте! Напишите вопрос. Только новые сообщения будут переданы мастеру через Telegram. Для получения ответа оставьте вкладку открытой. Обновление страницы или сброс завершит чат.');
+  $('input').focus();
+ };
+ log.append(b);
+}
+function submit(text){if(!text.trim())return;add(text,true);const [answer,action]=respond(text);add(answer);if(action==='contact'){offerLive();link('Написать в Telegram','https://t.me/ianakuptsova');link('Написать ВКонтакте','https://vk.me/kuptsova.laser');}if(action==='booking')link('Записаться онлайн','https://dikidi.net/#widget=224211');if(action==='category'){for(const name of ['Женский прайс','Мужской прайс']){const b=document.createElement('button');b.type='button';b.className='kc-action';b.textContent=name;b.onclick=()=>{if(!live)submit(name)};log.append(b);}}log.scrollTop=log.scrollHeight;}
+function reset(){stopLive();log.replaceChildren();category='';pending='';add('Здравствуйте! 🤍 Я виртуальный консультант студии KUPTSOVA.LASER. Помогу подобрать процедуру, узнать стоимость и подготовиться к посещению.');}
+function toggle(open){$('panel').hidden=!open;$('launch').setAttribute('aria-expanded',String(open));if(open){$("launch").textContent=launch;if(!log.children.length)reset();$('input').focus();}else $('launch').focus();}
 $('launch').onclick=()=>toggle($('panel').hidden);$('close').onclick=()=>toggle(false);$('reset').onclick=reset;
-$('form').onsubmit=e=>{e.preventDefault();submit($('input').value);$('input').value='';};
+$('form').onsubmit=e=>{e.preventDefault();if(live)return deliver($("input").value);submit($('input').value);$('input').value='';};
 $('quick').querySelectorAll('button').forEach(b=>b.onclick=()=>submit(b.textContent));
 root.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false);});
 })();
