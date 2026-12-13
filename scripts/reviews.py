@@ -1,4 +1,6 @@
 """Refresh the public, anonymous review snapshot. Never publish partial downloads."""
+import os
+import direct
 import datetime as dt
 import json
 import re
@@ -13,11 +15,18 @@ def get(path):
     with urllib.request.urlopen(BASE + path, timeout=30) as response:
         return json.load(response)
 
-def collect(read=get):
-    counts = read('/remote')['reviewAmount']
+from functools import lru_cache
+
+@lru_cache(maxsize=1)
+def counts_for_run():
+    return get('/remote')['reviewAmount']
+
+def collect(requested,read=get):
+    counts = counts_for_run()
     result = []
     seen = set()
     for i, source in enumerate(SOURCES):
+        if i != requested: continue
         total = counts[source]
         actual = 0
         for offset in range(0, total, 28):
@@ -50,5 +59,25 @@ def save(rows):
     TARGET.write_text('[\n'+',\n'.join(json.dumps(r,ensure_ascii=False) for r in rows)+'\n]\n')
     print('With text:',sum(bool(r[2]) for r in rows))
 
+def update():
+    rows = json.loads(TARGET.read_text())
+    report = direct.refresh(rows)
+    report['Google'] = {'state':os.getenv('GBP_STATUS','oauth_not_configured')}
+    for i, label in enumerate(direct.LABELS):
+        status = report[label]
+        if status['state']=='direct':
+            continue
+        try:
+            backup = collect(i)
+            status['fallback'] = direct.merge(rows,i,[(d,t) for _,d,t in backup if t])['state']=='direct'
+        except Exception as error:
+            status['fallback'] = False
+            print(label,'backup unavailable',type(error).__name__)
+        print('::warning::',label,status)
+    save(sorted(rows,key=lambda x:x[1],reverse=True))
+    Path('review-sources.json').write_text(json.dumps(report,indent=2)+'\n')
+    if any(v.get('fallback') is False for v in report.values()):
+        print('::warning::At least one source is stale. Last snapshot retained.')
+
 if __name__ == '__main__':
-    save(collect())
+    update()
