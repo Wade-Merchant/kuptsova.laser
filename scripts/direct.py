@@ -10,7 +10,7 @@ from lxml import html
 PAGES = [
     ('https://yandex.ru/maps/org/168527026810/reviews/', ('yandex.ru','yandex.com'), '168527026810'),
     ('https://2gis.ru/spb/firm/70000001053630939/tab/reviews', ('2gis.ru',), '70000001053630939'),
-    ('https://vk.ru/reviews-195706972', ('vk.ru','vk.com'), 'reviews-195706972'),
+    ('https://vk.ru/reviews-195706972', ('vk.ru','vk.com','m.vk.ru','m.vk.com'), 'reviews-195706972'),
 ]
 LABELS = ['Yandex','2GIS','VK','Google']
 
@@ -81,7 +81,15 @@ def read(i, widget=False):
                 raise RedirectError('login')
             raise RedirectError('redirect_'+host)
         data = response.read(5000000)
-    return parse(data)
+    entries = parse(data)
+    if i==2 and not entries:
+        doc=html.fromstring(data,parser=html.HTMLParser(encoding='utf-8',no_network=True))
+        if doc.xpath('//input[@type="password"]'):
+            raise RedirectError('login')
+        if doc.xpath('//*[contains(@class,"captcha")]'):
+            raise RedirectError('captcha')
+        print('VK review-related classes:',sorted({c for v in doc.xpath('//@class') for c in v.split() if 'review' in c.lower() and re.fullmatch('[a-zA-Z_-]{1,60}',c)})[:25])
+    return entries
 
 def merge(rows, i, entries):
     known = {norm(t) for s,d,t in rows if s==i and t}
