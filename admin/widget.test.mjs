@@ -30,6 +30,9 @@ test('visitor explicitly switches to master, local history stays private, reset 
  quick.onclick();
  assert.equal(calls.length,0);
  get('log').children.find(el=>el.textContent==='Написать мастеру здесь').onclick();
+ get('input').value='person@example.org';
+ await get('form').onsubmit({preventDefault(){}});
+ assert.equal(calls.length,0);
  get('input').value='test';
  await get('form').onsubmit({preventDefault(){}});
  await new Promise(resolve=>setImmediate(resolve));

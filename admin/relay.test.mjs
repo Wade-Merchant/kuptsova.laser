@@ -28,6 +28,7 @@ test('private replies, access restrictions, limits and failure handling', async 
  assert.equal((await post('start','',{},'https://example.org')).status,403);
  assert.equal((await post('poll','a'.repeat(64),{after:0})).status,401);
  assert.equal((await post('send',a,{text:'x'.repeat(401)})).status,400);
+ for(const text of ['person@example.org','+7 (000) 000-00-00'])assert.equal((await post('send',a,{text})).status,422);
  for(const key of [a,b])assert.equal((await post('send',key,{text:'Q'})).ok,true);
  assert.notEqual(sent[0].text,sent[1].text);
  assert.ok(sent.every(m=>m.method==='sendMessage' && m.chat_id===42 && !m.disable_notification && !m.text.includes(a)));

@@ -79,6 +79,7 @@ export function relay(db, owner, api) {
         return done(200,{items:query('SELECT seq,body FROM replies WHERE id=? AND seq>? ORDER BY seq LIMIT 25').all(id,data.after)});
       }
       if (req.url!=='/send' || typeof data?.text!=='string' || !data.text.trim() || data.text.length>400) return done(400);
+      if (/@|(?:\d[\s().+\-]*){10}/u.test(data.text.normalize('NFKC'))) return done(422);
       if (!allow('send:'+ip,12) || !allow('total',30)) return done(429);
       const result=await api('sendMessage',{
         chat_id:owner, text:'Сайт · Диалог #'+chat.label+'\n\n'+data.text.trim(),

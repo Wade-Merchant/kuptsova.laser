@@ -120,6 +120,7 @@ function stopLive(){
 }
 function failure(err){
  if(err.message==='401'){stopLive();add('Сеанс завершён. Начните новый диалог с мастером.');return;}
+ if(err.message==='422'){add('Уберите номер телефона или адрес почты. Для записи используйте DIKIDI.');return;}
  if(err.message==='429'){add('Слишком много сообщений. Попробуйте через минуту.');return;}
  add('Нет подтверждения от Telegram. Проверьте связь или напишите мастеру напрямую.');
  link('Написать в Telegram','https://t.me/ianakuptsova');
@@ -144,6 +145,7 @@ async function poll(s){
 async function deliver(text){
  const s=live;
  if(!text.trim() || s.busy)return;
+ if(/@|(?:\d[\s().+\-]*){10}/u.test(text.normalize('NFKC')))return failure(Error('422'));
  s.busy=true;
  $('input').disabled=$('send').disabled=true;
  try{
