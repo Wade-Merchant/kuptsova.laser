@@ -1,0 +1,12 @@
+{
+  "name": "kuptsova-telegram-relay",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "main": "relay.mjs",
+  "scripts": {
+    "build": "node --check relay.mjs",
+    "start": "node relay.mjs",
+    "test": "node --test relay.test.mjs widget.test.mjs"
+  }
+}

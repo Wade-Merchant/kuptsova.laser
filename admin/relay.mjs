@@ -107,13 +107,13 @@ if (import.meta.main) {
     if (!r.ok || !data.ok) throw Error('Telegram unavailable');
     return data.result;
   }
-  const db=new DatabaseSync(process.env.CHAT_DB);
+  const db=new DatabaseSync(process.env.CHAT_DB || ':memory:');
   const {server,receive}=relay(db,Number(process.env.MASTER_ID),api);
   try {
     const bot=await api('getMe',{});
     if (bot.username!=='KuptsovaLaserAdminBot' || bot.can_join_groups) throw Error();
   } catch {console.error('Check Telegram access and group settings');process.exit(1);}
-  server.listen(Number(process.env.PORT || 8787),process.env.HOST || '127.0.0.1');
+  server.listen(Number(process.env.PORT || 8787),process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1'));
   let offset=0;
   for (;;) {
     try {
