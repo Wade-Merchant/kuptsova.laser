@@ -8,7 +8,7 @@ const origins = new Set(['https://www.kuptsovalaser.ru','https://kuptsovalaser.r
 const hash = value => createHash('sha256').update(value).digest('hex');
 const ttl = 24 * 3600000;
 
-export function relay(db, owner, api, isReady=()=>true) {
+export function relay(db, owner, api, isReady=()=>true, status=()=>({})) {
   if (!Number.isSafeInteger(owner) || owner <= 0) throw Error('Invalid owner');
   db.exec(`
     PRAGMA foreign_keys=ON;
@@ -47,7 +47,7 @@ export function relay(db, owner, api, isReady=()=>true) {
       res.end(JSON.stringify(data));
     };
     try {
-      if (req.method==='GET' && req.url==='/health') return done(200,{ok:isReady(),ready:isReady()});
+      if (req.method==='GET' && req.url==='/health') return done(200,{ok:isReady(),ready:isReady(),...status()});
       if (!isReady() && req.url!=='/poll') return done(503);
       if (!origins.has(req.headers.origin)) return done(403);
       res.setHeader('Access-Control-Allow-Origin',req.headers.origin);
@@ -132,7 +132,8 @@ export function telegramCall(token, method, params, transport=httpsRequest) {
   let stage='DNS', finished=false;
   return new Promise((resolve,reject)=>{
     const req=transport({
-      hostname:'api.telegram.org',family:4,method:'POST',
+      hostname:'api.telegram.org',method:'POST',
+      autoSelectFamily:true,autoSelectFamilyAttemptTimeout:1500,
       path:'/bot'+token+'/'+method,headers:{'Content-Type':'application/json'}
     });
     function fail(reason) {
@@ -192,21 +193,26 @@ async function run() {
     createServer((req,res)=>{
       const health=req.method==='GET' && req.url==='/health';
       res.writeHead(health?200:503,{'Content-Type':'application/json','Cache-Control':'no-store'});
-      res.end(JSON.stringify({ok:false,ready:false}));
+      res.end(JSON.stringify({ok:false,ready:false,state:'CONFIG_REQUIRED'}));
     }).listen(port,host);
     return;
   }
   let ready=false;
+  let state='CONNECTING';
   async function api(method,params) {
     try {return await telegramCall(token,method,params);}
     catch(err) {
+      if(method!=='sendMessage'){
+        const match=/^Telegram (?:getMe|getUpdates) (DNS|TCP|TLS|HTTP|body|response) ([A-Z0-9_]+) [0-9]+ms$/.exec(err.message);
+        state=match?match[1]+'_'+match[2]:'TRANSPORT_ERROR';
+      }
       console.error(/^Telegram (getMe|getUpdates|sendMessage) [A-Za-z]+ [A-Z0-9_]+ [0-9]+ms$/.test(err.message)
         ?err.message:'Telegram transport error');
       throw Error('Telegram unavailable');
     }
   }
   const db=new DatabaseSync(process.env.CHAT_DB || ':memory:');
-  const {server,receive}=relay(db,owner,api,()=>ready);
+  const {server,receive}=relay(db,owner,api,()=>ready,()=>({state}));
   server.listen(port,host);
   for (;;) {
     let bot;
@@ -232,6 +238,7 @@ async function run() {
       const updates=await api('getUpdates',{offset,timeout:ready?25:0,allowed_updates:['message']});
       if(!ready) console.log('Telegram polling ready');
       ready=true;
+      state='READY';
       for (const update of updates) {
         const m=update.message;
         if(m?.chat?.type==='private' && m.chat.id===owner && m.from?.id===owner &&

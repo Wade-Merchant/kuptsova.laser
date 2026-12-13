@@ -75,7 +75,8 @@ test('Telegram diagnostics distinguish network stages and HTTP denial, redact se
  function mock(status){
   return opts=>{
    assert.equal(opts.hostname,'api.telegram.org');
-   assert.equal(opts.family,4);
+   assert.equal(opts.autoSelectFamily,true);
+   assert.equal(opts.family,undefined);
    const r=new EventEmitter();
    r.destroy=()=>{};
    r.end=()=>{
