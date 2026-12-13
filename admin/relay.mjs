@@ -7,7 +7,7 @@ const origins = new Set(['https://www.kuptsovalaser.ru','https://kuptsovalaser.r
 const hash = value => createHash('sha256').update(value).digest('hex');
 const ttl = 24 * 3600000;
 
-export function relay(db, owner, api) {
+export function relay(db, owner, api, isReady=()=>true) {
   if (!Number.isSafeInteger(owner) || owner <= 0) throw Error('Invalid owner');
   db.exec(`
     PRAGMA foreign_keys=ON;
@@ -46,7 +46,8 @@ export function relay(db, owner, api) {
       res.end(JSON.stringify(data));
     };
     try {
-      if (req.method==='GET' && req.url==='/health') return done(200,{ok:true});
+      if (req.method==='GET' && req.url==='/health') return done(200,{ok:isReady(),ready:isReady()});
+      if (!isReady() && req.url!=='/poll') return done(503);
       if (!origins.has(req.headers.origin)) return done(403);
       res.setHeader('Access-Control-Allow-Origin',req.headers.origin);
       res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization');
@@ -127,8 +128,13 @@ async function run() {
   process.umask(0o077);
   const port=Number(process.env.PORT || 8787);
   const host=process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
-  const token=process.env.TELEGRAM_BOT_TOKEN;
-  if (!token || !process.env.MASTER_ID) {
+  const token=process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const owner=Number(process.env.MASTER_ID);
+  const validToken=/^9090647041:[\w-]{30,}$/.test(token || '');
+  const validOwner=Number.isSafeInteger(owner) && owner>0;
+  if (!validToken || !validOwner) {
+    if (!validToken) console.error('TELEGRAM_BOT_TOKEN missing or incorrect for this bot');
+    if (!validOwner) console.error('MASTER_ID missing or invalid');
     // Support initial provisioning without accepting any chat requests.
     createServer((req,res)=>{
       const health=req.method==='GET' && req.url==='/health';
@@ -137,30 +143,49 @@ async function run() {
     }).listen(port,host);
     return;
   }
-  if (!/^9090647041:[\w-]{30,}$/.test(token)) throw Error('Check server secret');
+  let ready=false;
   async function api(method,params) {
     const r=await fetch('https://api.telegram.org/bot'+token+'/'+method,{
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params),
       signal:AbortSignal.timeout(method==='getUpdates'?35000:9000),redirect:'error'
     });
+    if (!r.ok) {
+      console.error('Telegram',method,'HTTP',r.status);
+      throw Error('Telegram unavailable');
+    }
     const data=await r.json();
     if (!r.ok || !data.ok) throw Error('Telegram unavailable');
     return data.result;
   }
   const db=new DatabaseSync(process.env.CHAT_DB || ':memory:');
-  const {server,receive}=relay(db,Number(process.env.MASTER_ID),api);
-  try {
-    const bot=await api('getMe',{});
-    if (bot.username!=='KuptsovaLaserAdminBot' || bot.can_join_groups) throw Error();
-  } catch {console.error('Check Telegram access and group settings');process.exit(1);}
+  const {server,receive}=relay(db,owner,api,()=>ready);
   server.listen(port,host);
-  const owner=Number(process.env.MASTER_ID);
+  for (;;) {
+    let bot;
+    try {
+      bot=await api('getMe',{});
+    } catch {
+      console.error('Telegram getMe failed. Check network and bot credentials.');
+      await delay(30000);
+      continue;
+    }
+    if (bot.id!==9090647041 || bot.username?.toLowerCase()!=='kuptsovalaseradminbot' || bot.can_join_groups!==false) {
+      console.error('Telegram bot identity or group settings mismatch');
+      server.close();
+      return;
+    }
+    console.log('Telegram bot verified');
+    break;
+  }
   const notify=text=>api('sendMessage',{chat_id:owner,text,protect_content:true});
   let checking=false;
   let offset=0;
   for (;;) {
     try {
-      for (const update of await api('getUpdates',{offset,timeout:25,allowed_updates:['message']})) {
+      const updates=await api('getUpdates',{offset,timeout:ready?25:0,allowed_updates:['message']});
+      if(!ready) console.log('Telegram polling ready');
+      ready=true;
+      for (const update of updates) {
         const m=update.message;
         if(m?.chat?.type==='private' && m.chat.id===owner && m.from?.id===owner &&
            !m.reply_to_message && !m.forward_origin && !m.via_bot && m.text==='/check'){
@@ -175,7 +200,7 @@ async function run() {
         } else receive(update);
         offset=update.update_id+1;
       }
-    } catch {console.error('Telegram polling failed');await delay(5000);}
+    } catch {ready=false;console.error('Telegram polling failed');await delay(5000);}
   }
 }
 
