@@ -1,0 +1,18 @@
+{
+  "Yandex": {
+    "state": "ValueError",
+    "fallback": true
+  },
+  "2GIS": {
+    "state": "http_403",
+    "fallback": true
+  },
+  "VK": {
+    "state": "ValueError",
+    "fallback": true
+  },
+  "Google": {
+    "state": "oauth_not_configured",
+    "fallback": true
+  }
+}
