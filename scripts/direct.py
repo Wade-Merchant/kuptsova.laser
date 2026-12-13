@@ -4,7 +4,7 @@ import json
 import re
 import urllib.error
 import urllib.request
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
 from lxml import html
 
 PAGES = [
@@ -66,6 +66,32 @@ def parse(data):
 class RedirectError(Exception):
     pass
 
+def validate_uri(i, uri, domains, org):
+    host = uri.hostname or 'unknown'
+    if 'captcha' in host:
+        raise RedirectError('captcha')
+    if uri.scheme!='https' or host not in domains:
+        raise RedirectError('untrusted_redirect')
+    if 'captcha' in uri.path:
+        raise RedirectError('captcha')
+    if i != 2:
+        if org not in uri.path.split('/'):
+            raise RedirectError('different_org')
+        return
+    query = parse_qs(uri.query)
+    path = uri.path.rstrip('/')
+    if path == '/' + org:
+        return
+    if path in ('/login','/auth') or 'to' in query or 'return_to' in query:
+        raise RedirectError('login_redirect')
+    if path == '/reviews' and (query.get('owner_id') == ['-195706972'] or query.get('group_id') == ['195706972']):
+        return
+    if path in ('/club195706972','/kuptsova.laser'):
+        raise RedirectError('community_without_reviews')
+    if not path or path in ('/feed','/join'):
+        raise RedirectError('landing_page')
+    raise RedirectError('different_page')
+
 def read(i, widget=False):
     url, domains, org = PAGES[i]
     if widget:
@@ -73,13 +99,7 @@ def read(i, widget=False):
     req = urllib.request.Request(url,headers={'Accept-Language':'ru-RU,ru;q=0.9'})
     with urllib.request.urlopen(req,timeout=25) as response:
         uri = urlparse(response.url)
-        if uri.scheme!='https' or uri.hostname not in domains or org not in uri.path:
-            host = uri.hostname or 'unknown'
-            if 'captcha' in uri.path or 'captcha' in host:
-                raise RedirectError('captcha')
-            if 'login' in uri.path or host.startswith(('id.', 'login.')):
-                raise RedirectError('login')
-            raise RedirectError('redirect_'+host)
+        validate_uri(i,uri,domains,org)
         data = response.read(5000000)
     entries = parse(data)
     if i==2 and not entries:

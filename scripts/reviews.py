@@ -65,6 +65,9 @@ def update():
     report['Google'] = {'state':os.getenv('GBP_STATUS','oauth_not_configured')}
     for i, label in enumerate(direct.LABELS):
         status = report[label]
+        if os.getenv('DIRECT_ONLY','false').lower() == 'true':
+            print('Direct source',label,status)
+            continue
         if status['state']=='direct':
             continue
         try:
