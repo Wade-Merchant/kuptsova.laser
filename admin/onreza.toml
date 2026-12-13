@@ -1,0 +1,5 @@
+[deploy]
+compute = "process"
+runtime = "node"
+entry = "relay.mjs"
+args = []
