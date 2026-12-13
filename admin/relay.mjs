@@ -94,9 +94,20 @@ export function relay(db, owner, api) {
   return {server,receive};
 }
 
-if (import.meta.main) {
+async function run() {
   process.umask(0o077);
+  const port=Number(process.env.PORT || 8787);
+  const host=process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
   const token=process.env.TELEGRAM_BOT_TOKEN;
+  if (!token || !process.env.MASTER_ID) {
+    // Support initial provisioning without accepting any chat requests.
+    createServer((req,res)=>{
+      const health=req.method==='GET' && req.url==='/health';
+      res.writeHead(health?200:503,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      res.end(JSON.stringify({ok:false,ready:false}));
+    }).listen(port,host);
+    return;
+  }
   if (!/^9090647041:[\w-]{30,}$/.test(token)) throw Error('Check server secret');
   async function api(method,params) {
     const r=await fetch('https://api.telegram.org/bot'+token+'/'+method,{
@@ -113,7 +124,7 @@ if (import.meta.main) {
     const bot=await api('getMe',{});
     if (bot.username!=='KuptsovaLaserAdminBot' || bot.can_join_groups) throw Error();
   } catch {console.error('Check Telegram access and group settings');process.exit(1);}
-  server.listen(Number(process.env.PORT || 8787),process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1'));
+  server.listen(port,host);
   let offset=0;
   for (;;) {
     try {
@@ -124,3 +135,5 @@ if (import.meta.main) {
     } catch {console.error('Telegram polling failed');await delay(5000);}
   }
 }
+
+if (import.meta.main) await run();

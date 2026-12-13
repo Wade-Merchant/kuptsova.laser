@@ -5,7 +5,7 @@
   "engines": { "node": "24.x" },
   "main": "relay.mjs",
   "scripts": {
-    "build": "node --check relay.mjs",
+    "build": "node --check relay.mjs && node build.mjs",
     "start": "node relay.mjs",
     "test": "node --test relay.test.mjs widget.test.mjs"
   }
