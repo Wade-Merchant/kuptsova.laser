@@ -17,8 +17,20 @@ LABELS = ['Yandex','2GIS','VK','Google']
 def norm(text):
     return ''.join(text.casefold().split())
 
+def widget_entries(doc):
+    months = 'января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split()
+    for el in doc.xpath('//*[@class="comment"]'):
+        text = el.xpath('.//*[@class="comment__text"]')
+        stamp = el.xpath('.//*[@class="comment__date"]/text()')
+        if not text or not stamp:
+            continue
+        parts = stamp[0].strip().split()
+        if len(parts)==3 and parts[1] in months and parts[0].isdigit() and parts[2].isdigit():
+            yield f'{parts[2]}-{months.index(parts[1])+1:02d}-{int(parts[0]):02d}',text[0].text_content()
+
 def extract(data):
     doc = html.fromstring(data, parser=html.HTMLParser(encoding='utf-8',no_network=True))
+    yield from widget_entries(doc)
     for node in doc.xpath('//*[@itemtype="http://schema.org/Review" or @itemtype="https://schema.org/Review" or @itemprop="review"]'):
         body = node.xpath('.//*[@itemprop="reviewBody"]')
         dates = node.xpath('.//*[@itemprop="datePublished"]/@content|.//time[@datetime]/@datetime')
@@ -51,13 +63,23 @@ def parse(data):
             result[norm(raw)] = [day.isoformat(),raw.strip()]
     return list(result.values())
 
-def read(i):
+class RedirectError(Exception):
+    pass
+
+def read(i, widget=False):
     url, domains, org = PAGES[i]
+    if widget:
+        url = 'https://yandex.ru/maps-reviews-widget/168527026810?comments'
     req = urllib.request.Request(url,headers={'Accept-Language':'ru-RU,ru;q=0.9'})
     with urllib.request.urlopen(req,timeout=25) as response:
         uri = urlparse(response.url)
         if uri.scheme!='https' or uri.hostname not in domains or org not in uri.path:
-            raise ValueError('unexpected redirect')
+            host = uri.hostname or 'unknown'
+            if 'captcha' in uri.path or 'captcha' in host:
+                raise RedirectError('captcha')
+            if 'login' in uri.path or host.startswith(('id.', 'login.')):
+                raise RedirectError('login')
+            raise RedirectError('redirect_'+host)
         data = response.read(5000000)
     return parse(data)
 
@@ -85,10 +107,23 @@ def refresh(rows):
     for i in range(len(PAGES)):
         try:
             status = merge(rows,i,read(i))
+        except RedirectError as error:
+            status = {'state':str(error)}
         except urllib.error.HTTPError as error:
             status = {'state':'http_'+str(error.code)}
         except Exception as error:
             status = {'state':type(error).__name__}
+        if i==0 and status['state']!='direct':
+            try:
+                small = merge(rows,0,read(0,widget=True))
+                if small['state']=='direct':
+                    small['state']='direct_widget'
+                    small['full_page']=status['state']
+                    status=small
+                else:
+                    status['widget']=small['state']
+            except Exception as exc:
+                status['widget']=type(exc).__name__
         report[LABELS[i]] = status
         print(LABELS[i],status)
     return report
