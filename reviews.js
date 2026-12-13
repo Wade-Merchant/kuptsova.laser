@@ -59,11 +59,20 @@ function render(host, reviews) {
   const hidden=nodes.map(c=>{const p=c.querySelector('p');return p.scrollHeight<=p.clientHeight+1})
   nodes.forEach((c,i)=>c.querySelector('button').hidden=hidden[i])
  }
+ // Keep each platform's text intact. Collapse same-day cross-posts only in the combined view.
+ const groups=new Map()
+ for(const row of reviews){
+  const key=row[1]+'|'+row[2].toLocaleLowerCase('ru').replace(/\s+/gu,'')
+  if(!groups.has(key))groups.set(key,[])
+  groups.get(key).push(row)
+ }
+ const combined=Array.from(groups.values())
  function show(idx){
   Array.from(nav.children).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===idx)))
   rail.replaceChildren()
-  for(const [i,date,text] of reviews){
-   if(idx!==-1&&idx!==i)continue
+  const list=idx===-1?combined:reviews.filter(r=>r[0]===idx).map(r=>[r])
+  for(const group of list){
+   const [i,date,text]=group[0]
    const card=document.createElement('article')
    card.innerHTML='<div class="row"><span class="brand"><i aria-hidden="true"></i></span><time></time></div><p></p>'
    const icon=card.querySelector('i');icon.style.setProperty('--brand',['#df3928','#269548','#1775e9','#3569ca'][i]);icon.textContent=['Я','2','VK','G'][i]
@@ -85,13 +94,20 @@ function render(host, reviews) {
     root.append(full);full.onclose=()=>full.remove();full.showModal()
    }
    more.hidden=true;card.append(more)
-   const a=link(i,'Отзывы на площадке');a.className='origin';card.append(a);rail.append(card)
+   const origins=[...new Set(group.map(row=>row[0]))]
+   const box=document.createElement('div')
+   box.className='origin'
+   for(const source of origins){
+    if(box.childElementCount)box.append(' · ')
+    box.append(link(source,origins.length===1?'Отзывы на площадке':sources[source]))
+   }
+   card.append(box);rail.append(card)
   }
   rail.scrollLeft=0;measure();update()
  }
  ;['Все',...sources].forEach((label,j)=>{
   if(j&&!reviews.some(r=>r[0]===j-1))return
-  const b=document.createElement('button');b.textContent=label+' · '+reviews.filter(r=>!j||r[0]===j-1).length;b.dataset.i=j-1;b.onclick=()=>show(j-1);nav.append(b)
+  const b=document.createElement('button');b.textContent=label+' · '+(j?reviews.filter(r=>r[0]===j-1).length:combined.length);b.dataset.i=j-1;b.onclick=()=>show(j-1);nav.append(b)
  })
  for(const [b,d] of [[prev,-1],[next,1]])b.onclick=()=>rail.scrollBy({left:d*(rail.firstChild.offsetWidth+16),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
  rail.onscroll=update
