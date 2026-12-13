@@ -53,7 +53,7 @@ const aliases=[['Подмышки',/подмыш/],['Бикини',/бикини
 const combos=[['XS',['Бикини','Голени']],['S',['Подмышки','Бикини']],['M',['Подмышки','Бикини','Голени']],['L',['Бикини','Ноги полностью']],['XL',['Подмышки','Бикини','Ноги полностью']]];
 function table(id){return Array.from(document.querySelectorAll('#subscription-panel-'+id+' tbody tr')).map(tr=>{const h=tr.querySelector('th');return [h?.firstChild?.textContent.trim(),Number(tr.querySelector('td')?.textContent.replace(/\D/g,''))]}).filter(([k,v])=>k&&v>0);}
 const money=n=>n.toLocaleString('ru-RU')+' ₽';
-let category='',pending='',first=false;
+let category='',pending='';
 function price(q){
  if(/мужчин|мужской|мужск|^муж$/.test(q))category='m';
  if(/женщин|женский|женск|^жен$/.test(q))category='f';
@@ -62,13 +62,14 @@ function price(q){
  const rows=new Map(table(category==='m'?2:0)), cs=new Map(table(1));
  if(!rows.size)return ['Не удалось получить актуальный прайс. Уточните стоимость у мастера.','contact'];
  let zones=aliases.filter(([name,re])=>re.test(q)&&rows.has(name)).map(([name])=>name);
- if(category==='m'&&/бикини/.test(q))zones.push('Пах тотально');
+ if(category==='m'&&/бикини/.test(q))return ['Уточните, пожалуйста, имеется ли в виду зона «Пах тотально»?',''];
  zones=[...new Set(zones)];
  if(/ноги полностью/.test(q)&&zones.includes('Ноги полностью'))zones=zones.filter(z=>!['Голени','Бёдра'].includes(z));
  if(category==='f'){
  const cm=q.match(/(?:комплекс\s+)(xs|xl|s|m|l)\b/i);
  if(cm){const c=combos.find(x=>x[0]===cm[1].toUpperCase());if(c)zones=[...new Set([...zones,...c[1]])];}
  }
+ if(/(?:ноги|ног|руки|рук)\b/.test(q)&&!zones.some(z=>/Ноги|Голени|Бёдра|Руки/.test(z)))return ['Уточните, пожалуйста, какие части ног или рук вас интересуют?',''];
  if(!zones.length)return ['Какие зоны вас интересуют? Например, подмышки, бикини или ноги полностью.',''];
  let best=zones.reduce((s,z)=>s+rows.get(z),0), label=zones.join(', ');
  if(category==='f')for(const [name,parts] of combos){const v=cs.get('Комплекс '+name);if(v&&parts.every(z=>zones.includes(z))){const extra=zones.filter(z=>!parts.includes(z));const cost=v+extra.reduce((s,z)=>s+rows.get(z),0);if(cost<best){best=cost;label='Комплекс '+name+(extra.length?' + '+extra.join(', '):'');}}}
@@ -77,11 +78,13 @@ function price(q){
 function respond(raw){
  const q=normalize(raw);
  if(/волдыр|сильн.*отек|сильн.*бол|ожог.*после|обожг|пузыр|кожа.*ухудш/.test(q))return ['При выраженной боли, волдырях, признаках ожога или сильном отёке обратитесь за медицинской помощью. Также сообщите мастеру о реакции.','contact'];
- if(/противопоказ|диагноз|заболеван|онколог|диабет|лицензи|возврат|жалоб|перенес|отмен|связ.*мастер|написать.*мастер|живой человек/.test(q))return ['Этот вопрос лучше обсудить индивидуально с мастером. При медицинских ограничениях также проконсультируйтесь с лечащим врачом.','contact'];
- if(/первый визит|впервые|первый раз|новый клиент/.test(q)){const el=document.querySelector('.hero__offer-price');return [el?'Для знакомства со студией: бикини и подмышки — '+el.textContent.trim()+'. Процедура около 30 минут.':'Условия первого визита уточните у мастера.',el?'booking':'contact'];}
+ if(/противопоказ|диагноз|заболеван|онколог|диабет|лицензи|возврат|жалоб|перенес|отмен|связ.*мастер|написать.*мастер|поговорить.*мастер|лично.*мастер|живой человек/.test(q))return ['Этот вопрос лучше обсудить индивидуально с мастером. При медицинских ограничениях также проконсультируйтесь с лечащим врачом.','contact'];
+ if(/^(первый визит|впервые|первый раз|новый клиент)$|(?:стоимость|цена|сколько стоит|акция).*перв(?:ый|ого) визит/.test(q)){const el=document.querySelector('.hero__offer-price');return [el?'Для знакомства со студией: бикини и подмышки — '+el.textContent.trim()+'. Процедура около 30 минут.':'Условия первого визита уточните у мастера.',el?'booking':'contact'];}
  if(pending&&/жен|муж/.test(q))return price(q);
  if(/стоим|сколько сто|цен[аыу]|прайс|подобрать комплекс|выгоднее|комплекс\s+(xs|xl|s|m|l)\b/.test(q)&&!/дорог|дороже|дешевле|весь курс/.test(q))return price(q);
  for(const [re,a,action] of FAQ)if(re.test(q))return [a,action];
+ if(/^(привет|здравствуйте|добрый день|добрый вечер)$/.test(q))return ['Чем могу помочь?'];
+ if(/мужск.*эпиляц|эпиляц.*мужчин/.test(q))return ['Да, у нас есть мужской прайс. Какие зоны вас интересуют?'];
  if(aliases.some(([,re])=>re.test(q)))return price(q);
  if(/спасибо|благодар/.test(q))return ['Пожалуйста! Будем рады видеть вас в студии. 🤍'];
  return ['Не хочу вводить вас в заблуждение. Этот вопрос лучше уточнить у мастера.','contact'];
@@ -94,7 +97,7 @@ const $=id=>root.querySelector('#kc-'+id),log=$('log');
 function add(text,user=false){const p=document.createElement('p');p.textContent=text;if(user)p.className='kc-user';log.append(p);log.scrollTop=log.scrollHeight;}
 function link(text,href){const a=document.createElement('a');a.textContent=text;a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.className='kc-action';log.append(a);log.scrollTop=log.scrollHeight;}
 function submit(text){if(!text.trim())return;add(text,true);const [answer,action]=respond(text);add(answer);if(action==='contact'){link('Написать в Telegram','https://t.me/ianakuptsova');link('Написать ВКонтакте','https://vk.me/kuptsova.laser');}if(action==='booking')link('Записаться онлайн','https://dikidi.net/#widget=224211');if(action==='category'){for(const name of ['Женский прайс','Мужской прайс']){const b=document.createElement('button');b.type='button';b.className='kc-action';b.textContent=name;b.onclick=()=>submit(name);log.append(b);}}log.scrollTop=log.scrollHeight;}
-function reset(){log.replaceChildren();category='';pending='';first=false;add('Здравствуйте! 🤍 Я виртуальный консультант студии KUPTSOVA.LASER. Помогу подобрать процедуру, узнать стоимость и подготовиться к посещению.');}
+function reset(){log.replaceChildren();category='';pending='';add('Здравствуйте! 🤍 Я виртуальный консультант студии KUPTSOVA.LASER. Помогу подобрать процедуру, узнать стоимость и подготовиться к посещению.');}
 function toggle(open){$('panel').hidden=!open;$('launch').setAttribute('aria-expanded',String(open));if(open){if(!log.children.length)reset();$('input').focus();}else $('launch').focus();}
 $('launch').onclick=()=>toggle($('panel').hidden);$('close').onclick=()=>toggle(false);$('reset').onclick=reset;
 $('form').onsubmit=e=>{e.preventDefault();submit($('input').value);$('input').value='';};
