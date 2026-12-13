@@ -49,3 +49,21 @@ test('private replies, access restrictions, limits and failure handling', async 
  db.exec('UPDATE chats SET expires=0');
  assert.equal((await post('poll',a,{after:0})).status,401);
 });
+
+test('owner diagnostic verifies replies received in reverse order',async t=>{
+ const {checkDialogs}=await import('./relay.mjs');
+ const db=new DatabaseSync(':memory:');
+ const codes=[];
+ const {server,receive}=relay(db,42,async (method,p)=>{
+   codes.push(p.text.split(' ').at(-1));
+   if(codes.length===2)setTimeout(()=>{
+     for(const mid of [2,1])receive({message:{chat:{type:'private',id:42},from:{id:42},
+       message_id:mid+10,reply_to_message:{message_id:mid},text:codes[mid-1]}});
+   },20);
+   return {message_id:codes.length,chat:{id:42}};
+ });
+ server.listen(0,'127.0.0.1');
+ await once(server,'listening');
+ t.after(()=>{server.close();db.close()});
+ assert.equal(await checkDialogs(server.address().port,2000,10),true);
+});

@@ -94,6 +94,35 @@ export function relay(db, owner, api) {
   return {server,receive};
 }
 
+// Owner-only synthetic conversations. No customer data or chat keys in logs.
+export async function checkDialogs(port, timeout=300000, interval=3000) {
+  async function post(path,key,body) {
+    const headers={'Content-Type':'application/json',Origin:'https://www.kuptsovalaser.ru'};
+    if (key) headers.Authorization='Bearer '+key;
+    const r=await fetch('http://127.0.0.1:'+port+'/'+path,{
+      method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(12000)
+    });
+    if(!r.ok) throw Error('Test request failed');
+    return r.json();
+  }
+  const tests=[];
+  for(const name of ['A','B']){
+    const {key}=await post('start',null,{});
+    const code=name+'-'+randomBytes(3).toString('hex');
+    await post('send',key,{text:'Проверка связи '+name+'. Ответьте через «Ответить» кодом '+code});
+    tests.push({key,code});
+    await delay(Math.min(interval,1200));
+  }
+  const end=Date.now()+timeout;
+  while(Date.now()<end){
+    const results=await Promise.all(tests.map(t=>post('poll',t.key,{after:0})));
+    if(results.some(({items},i)=>items.some(m=>m.body.trim()!==tests[i].code))) return false;
+    if(results.every(({items})=>items.length===1)) return true;
+    await delay(interval);
+  }
+  return false;
+}
+
 async function run() {
   process.umask(0o077);
   const port=Number(process.env.PORT || 8787);
@@ -125,11 +154,25 @@ async function run() {
     if (bot.username!=='KuptsovaLaserAdminBot' || bot.can_join_groups) throw Error();
   } catch {console.error('Check Telegram access and group settings');process.exit(1);}
   server.listen(port,host);
+  const owner=Number(process.env.MASTER_ID);
+  const notify=text=>api('sendMessage',{chat_id:owner,text,protect_content:true});
+  let checking=false;
   let offset=0;
   for (;;) {
     try {
       for (const update of await api('getUpdates',{offset,timeout:25,allowed_updates:['message']})) {
-        receive(update);
+        const m=update.message;
+        if(m?.chat?.type==='private' && m.chat.id===owner && m.from?.id===owner &&
+           !m.reply_to_message && !m.forward_origin && !m.via_bot && m.text==='/check'){
+          if(!checking){
+            checking=true;
+            void checkDialogs(port)
+              .then(ok=>notify(ok?'Проверка пройдена. Ответы A и B получены каждый в своём диалоге.':'Проверка не пройдена. Проверьте коды ответов и время ожидания.'))
+              .catch(()=>notify('Проверку выполнить не удалось.'))
+              .catch(()=>console.error('Check unavailable'))
+              .finally(()=>{checking=false;});
+          }
+        } else receive(update);
         offset=update.update_id+1;
       }
     } catch {console.error('Telegram polling failed');await delay(5000);}
