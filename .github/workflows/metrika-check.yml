@@ -21,16 +21,17 @@ jobs:
           token = os.environ.get("YANDEX_METRIKA_TOKEN", "")
           if not token:
               sys.exit("Metrika secret is missing.")
-          query = urllib.parse.urlencode({"ids": "114984040", "metrics": "ym:s:visits", "date1": "yesterday", "date2": "yesterday"})
-          req = urllib.request.Request("https://api-metrika.yandex.net/stat/v1/data?" + query, headers={"Authorization": "OAuth " + token, "Accept": "application/json"})
-          try:
-              with urllib.request.urlopen(req, timeout=30) as response:
-                  data = json.load(response)
-              if not isinstance(data.get("totals"), list):
-                  sys.exit("Unexpected reporting API response.")
-              print("Metrika reporting API: read access verified. No statistics printed.")
-          except urllib.error.HTTPError as exc:
-              sys.exit(f"Metrika API HTTP status: {exc.code}")
-          except Exception:
-              sys.exit("Metrika API connection or response check failed.")
+          for counter in ("114984040", "94905917"):
+              query = urllib.parse.urlencode({"ids": counter, "metrics": "ym:s:visits", "date1": "yesterday", "date2": "yesterday"})
+              req = urllib.request.Request("https://api-metrika.yandex.net/stat/v1/data?" + query, headers={"Authorization": "OAuth " + token, "Accept": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as response:
+                      data = json.load(response)
+                  if not isinstance(data.get("totals"), list):
+                      sys.exit("Unexpected reporting API response.")
+                  print(f"Counter {counter}: read access verified. No statistics printed.")
+              except urllib.error.HTTPError as exc:
+                  sys.exit(f"Counter {counter}: Metrika API HTTP status: {exc.code}")
+              except Exception:
+                  sys.exit(f"Counter {counter}: connection or response check failed.")
           PY
