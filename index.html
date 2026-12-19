@@ -2,6 +2,7 @@
 
 <html lang="ru">
 <head>
+<link rel="preload" as="image" href="./assets/kl-shades-v1.png" media="(prefers-reduced-motion: no-preference)">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Лазерная эпиляция у метро Бухарестская, СПб — KUPTSOVA.LASER: цены, отзывы.</title>
@@ -1913,7 +1914,16 @@ if(equipmentCarousel){
   document.getElementById('analytics-accept').addEventListener('click',()=>choose('allow'));
   document.getElementById('analytics-reject').addEventListener('click',()=>choose('deny'));
   document.getElementById('analytics-settings').addEventListener('click',()=>{panel.hidden=false;document.getElementById('analytics-accept').focus();});
-  if(choice==='allow')start();else if(choice!=='deny')panel.hidden=false;
+  if(choice==='allow')start();
+  else if(choice!=='deny'){
+    const showAfterIntro=()=>{
+      if(choice!=='allow'&&choice!=='deny')panel.hidden=false;
+    };
+    document.addEventListener('kl:intro-end',showAfterIntro,{once:true});
+    document.addEventListener('DOMContentLoaded',()=>{
+      if(!window.klIntroRunning)showAfterIntro();
+    },{once:true});
+  }
   document.addEventListener('click',function(event){
     if(choice!=='allow'||!started||typeof window.ym!=='function')return;
     const a=event.target.closest('a[href]');if(!a)return;
@@ -1927,6 +1937,6 @@ if(equipmentCarousel){
 })();
 </script>
 <script defer src="./assets/consultant.js"></script>
-<script defer src="./assets/kl-shades-v1.js"></script>
+<script defer src="./assets/kl-shades-v2.js"></script>
 </body>
 </html>
