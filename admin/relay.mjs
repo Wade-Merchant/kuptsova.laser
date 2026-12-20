@@ -178,6 +178,62 @@ export function telegramCall(token, method, params, transport=httpsRequest) {
   });
 }
 
+const booking='Запись и свободное время в DIKIDI — https://dikidi.net/#widget=224211';
+const prices=[
+  'S · подмышки и бикини — 3 000 ₽',
+  'XS · бикини и голени — 3 500 ₽',
+  'M · подмышки, бикини и голени — 4 200 ₽',
+  'L · бикини и ноги полностью — 4 500 ₽',
+  'XL · подмышки, бикини и ноги полностью — 5 500 ₽'
+].join('\n');
+
+// Only respond to clear studio inquiries. No external AI or chat storage.
+export function studioAnswer(text) {
+  const q=text.toLowerCase().replaceAll('ё','е');
+  if (/отмен|перен[ое]|жалоб|возврат|врач|беремен|противопоказ|здоров|болит|лекарств|ожог|аллерг|раздраж|менстру|опозд|плохо|подтверд|отпиш|не пиш|не отвеч|https?:|@/.test(q)) return;
+  const price=/стоим|сколько сто|цен[аыу]|прайс|почем/.test(q);
+  const studio=/эпиляц|лазерн|kuptsova|подмыш|бикини|голен|депиляц/.test(q);
+  const pack=/комплекс/.test(q);
+  const book=/записаться|запишите|свободн.*(время|окн|окош)|окошк|онлайн.запис/.test(q);
+  const location=/адрес|где.*(студия|находитесь)|как.*(добраться|проехать)/.test(q);
+  if (!studio && !(pack && (book || price)) &&
+      !(location && /студи/.test(q))) return;
+  const lines=[];
+  if (location) lines.push('Студия находится в Санкт-Петербурге, ул. Салова, 61, метро «Бухарестская».');
+  if (price || pack) {
+    if (pack && !/мужск|мужчин|абонемент/.test(q)) lines.push('Женские комплексы лазерной эпиляции за один визит\n'+prices);
+    else lines.push('Прайс по зонам и комплексам — https://kuptsovalaser.ru/');
+  }
+  if (book || price || pack) lines.push(booking);
+  if (!lines.length) return;
+  return ['Здравствуйте! Я виртуальный администратор KUPTSOVA.',...lines].join('\n\n');
+}
+
+export function businessHandler(owner,api,now=Date.now) {
+  const sent=new Map();
+  return async m=>{
+    const id=m?.business_connection_id;
+    const chat=m?.chat?.id;
+    const age=now()/1000-m?.date;
+    if (!id || m.chat?.type!=='private' || !Number.isSafeInteger(chat) || chat<=0 ||
+        chat===owner || m.from?.id!==chat || m.from.is_bot || m.sender_business_bot ||
+        m.via_bot || m.forward_origin || typeof m.text!=='string' || m.text.length>750 ||
+        !Number.isFinite(age) || age>120 || age< -30 || !m.message_id) return;
+    const text=studioAnswer(m.text);
+    if (!text) return;
+    for(const [key,until] of sent) if(until<=now()) sent.delete(key);
+    const key=id+':'+chat+':'+m.message_id;
+    if(sent.has(key)||sent.has(chat)||sent.size>=5000) return;
+    const connection=await api('getBusinessConnection',{business_connection_id:id});
+    if(connection?.id!==id || connection.user?.id!==owner ||
+       !connection.is_enabled || !connection.rights?.can_reply) return;
+    sent.set(key,now()+180000);
+    sent.set(chat,now()+15000);
+    await api('sendMessage',{business_connection_id:id,chat_id:chat,text,
+      link_preview_options:{is_disabled:true}});
+  };
+}
+
 async function run() {
   process.umask(0o077);
   const port=Number(process.env.PORT || 8787);
@@ -202,17 +258,17 @@ async function run() {
   async function api(method,params) {
     try {return await telegramCall(token,method,params);}
     catch(err) {
-      if(method!=='sendMessage'){
+      if(method==='getMe'||method==='getUpdates'){
         const match=/^Telegram (?:getMe|getUpdates) (DNS|TCP|TLS|HTTP|body|response) ([A-Z0-9_]+) [0-9]+ms$/.exec(err.message);
         state=match?match[1]+'_'+match[2]:'TRANSPORT_ERROR';
       }
-      console.error(/^Telegram (getMe|getUpdates|sendMessage) [A-Za-z]+ [A-Z0-9_]+ [0-9]+ms$/.test(err.message)
+      console.error(/^Telegram (getMe|getUpdates|getBusinessConnection|sendMessage) [A-Za-z]+ [A-Z0-9_]+ [0-9]+ms$/.test(err.message)
         ?err.message:'Telegram transport error');
       throw Error('Telegram unavailable');
     }
   }
   const db=new DatabaseSync(process.env.CHAT_DB || ':memory:');
-  const {server,receive}=relay(db,owner,api,()=>ready,()=>({state}));
+  const {server,receive}=relay(db,owner,api,()=>ready,()=>({state,business:true}));
   server.listen(port,host);
   for (;;) {
     let bot;
@@ -231,16 +287,29 @@ async function run() {
     break;
   }
   const notify=text=>api('sendMessage',{chat_id:owner,text,protect_content:true});
+  const business=businessHandler(owner,api);
   let checking=false;
   let offset=0;
   for (;;) {
     try {
-      const updates=await api('getUpdates',{offset,timeout:ready?25:0,allowed_updates:['message']});
+      const updates=await api('getUpdates',{offset,timeout:ready?25:0,allowed_updates:['message','business_connection','business_message']});
       if(!ready) console.log('Telegram polling ready');
       ready=true;
       state='READY';
       for (const update of updates) {
+        if (update.business_message) {
+          try { await business(update.business_message); }
+          catch { console.error('Business message delivery failed'); }
+          offset=update.update_id+1;
+          continue;
+        }
         const m=update.message;
+        if(m?.chat?.type==='private' && m.chat.id===owner && m.from?.id===owner &&
+           !m.forward_origin && !m.via_bot && ['/start','/status'].includes(m.text)){
+          await notify('Связь с Telegram установлена. Для проверки автоответа нужен новый вопрос клиента в подключённом чате.').catch(()=>console.error('Status unavailable'));
+          offset=update.update_id+1;
+          continue;
+        }
         if(m?.chat?.type==='private' && m.chat.id===owner && m.from?.id===owner &&
            !m.reply_to_message && !m.forward_origin && !m.via_bot && m.text==='/check'){
           if(!checking){

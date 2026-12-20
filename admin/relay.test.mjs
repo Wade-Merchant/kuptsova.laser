@@ -96,3 +96,29 @@ test('Telegram diagnostics distinguish network stages and HTTP denial, redact se
  await assert.rejects(call(401),{message:/^Telegram getMe HTTP 401 [0-9]+ms$/});
  assert.equal(await call(200),42);
 });
+
+import {businessHandler,studioAnswer} from './relay.mjs';
+test('studio messages only, with current owner rights and same connection',async()=>{
+ const calls=[];
+ const conn={id:'a',user:{id:42},is_enabled:true,rights:{can_reply:true}};
+ const handle=businessHandler(42,async (method,p)=>{
+   calls.push([method,p]);return conn;
+ },()=>500000);
+ const m={date:499,chat:{type:'private',id:55},from:{id:55},business_connection_id:'a',
+   message_id:1,text:'Здравствуйте! Хочу записаться на эпиляцию. Сколько стоит комплекс?'};
+ for(const change of [{date:100},{from:{id:42}},{from:{id:55,is_bot:true}},{text:'Привет'},
+   {text:'Можно записаться на эпиляцию при беременности?'},{text:'Перенос записи на эпиляцию'},
+   {chat:{type:'group',id:55}},{sender_business_bot:{}},{forward_origin:{}},{business_connection_id:''}])
+    await handle({...m,...change});
+ assert.equal(calls.length,0);
+ conn.user.id=43;await handle(m);conn.user.id=42;
+ conn.is_enabled=false;await handle(m);conn.is_enabled=true;
+ conn.rights.can_reply=false;await handle(m);conn.rights.can_reply=true;
+ await handle(m);await handle(m);
+ assert.deepEqual(calls.map(c=>c[0]),[...Array(4).fill('getBusinessConnection'),'sendMessage']);
+ const reply=calls.at(-1)[1];
+ assert.equal(reply.chat_id,55);assert.equal(reply.business_connection_id,'a');
+ assert.match(reply.text,/3 000 ₽/);assert.match(reply.text,/dikidi.net/);
+ assert.match(studioAnswer('Где находится студия?'),/Салова/);
+ assert.doesNotMatch(studioAnswer('Сколько стоит мужской комплекс лазерной эпиляции?'),/Женские/);
+});
