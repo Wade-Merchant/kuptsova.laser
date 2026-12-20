@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: kuptsova-telegram-admin
+    runtime: node
+    plan: free
+    rootDir: telegram-edge
+    buildCommand: node --test test.mjs
+    startCommand: node render.mjs
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.3"
+      - key: WORKER_URL
+        sync: false
+      - key: RENDER_KEY
+        sync: false
