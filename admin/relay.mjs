@@ -1,6 +1,6 @@
 import {request as httpsRequest} from 'node:https';
 import {createServer} from 'node:http';
-import {randomBytes, createHash} from 'node:crypto';
+import {randomBytes, createHash, createHmac, timingSafeEqual} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {setTimeout as delay} from 'node:timers/promises';
 
@@ -8,7 +8,7 @@ const origins = new Set(['https://www.kuptsovalaser.ru','https://kuptsovalaser.r
 const hash = value => createHash('sha256').update(value).digest('hex');
 const ttl = 24 * 3600000;
 
-export function relay(db, owner, api, isReady=()=>true, status=()=>({})) {
+export function relay(db, owner, api, isReady=()=>true, status=()=>({}),hookToken=null) {
   if (!Number.isSafeInteger(owner) || owner <= 0) throw Error('Invalid owner');
   db.exec(`
     PRAGMA foreign_keys=ON;
@@ -41,12 +41,14 @@ export function relay(db, owner, api, isReady=()=>true, status=()=>({})) {
       SELECT ?,id,? FROM routes JOIN chats USING(id) WHERE mid=? AND expires>?`)
       .run(m.message_id,m.text,m.reply_to_message.message_id,Date.now());
   }
+  const hook=hookToken && telegramWebhook(hookToken,owner,receive);
   const server = createServer(async (req,res)=>{
     const done = (status,data={})=>{
       res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin'});
       res.end(JSON.stringify(data));
     };
     try {
+      if(hook && ['/telegram','/telegram/verify'].includes(req.url))return await hook(req,done);
       if (req.method==='GET' && req.url==='/health') return done(200,{ok:isReady(),ready:isReady(),...status()});
       if (!isReady() && req.url!=='/poll') return done(503);
       if (!origins.has(req.headers.origin)) return done(403);
@@ -209,9 +211,7 @@ export function studioAnswer(text) {
   return ['Здравствуйте! Я виртуальный администратор KUPTSOVA.',...lines].join('\n\n');
 }
 
-export function businessHandler(owner,api,now=Date.now) {
-  const sent=new Map();
-  return async m=>{
+async function prepareReply(owner,m,now,sent,authorize) {
     const id=m?.business_connection_id;
     const chat=m?.chat?.id;
     const age=now()/1000-m?.date;
@@ -224,13 +224,66 @@ export function businessHandler(owner,api,now=Date.now) {
     for(const [key,until] of sent) if(until<=now()) sent.delete(key);
     const key=id+':'+chat+':'+m.message_id;
     if(sent.has(key)||sent.has(chat)||sent.size>=5000) return;
-    const connection=await api('getBusinessConnection',{business_connection_id:id});
-    if(connection?.id!==id || connection.user?.id!==owner ||
-       !connection.is_enabled || !connection.rights?.can_reply) return;
+    if(!await authorize(id))return;
     sent.set(key,now()+180000);
     sent.set(chat,now()+15000);
-    await api('sendMessage',{business_connection_id:id,chat_id:chat,text,
-      link_preview_options:{is_disabled:true}});
+    return {business_connection_id:id,chat_id:chat,text,link_preview_options:{is_disabled:true}};
+}
+
+export function businessHandler(owner,api,now=Date.now) {
+  const sent=new Map();
+  async function authorize(id) {
+    const connection=await api('getBusinessConnection',{business_connection_id:id});
+    return connection?.id===id && connection.user?.id===owner &&
+       connection.is_enabled && connection.rights?.can_reply;
+  }
+  return async m=>{
+    const params=await prepareReply(owner,m,now,sent,authorize);
+    if(params)await api('sendMessage',params);
+  };
+}
+
+// Telegram posts to this endpoint. Only an authenticated update bound to
+// the owner's verified connection may produce an inline Bot API response.
+export function telegramWebhook(token,owner,receive,now=Date.now) {
+  const sign=value=>createHmac('sha256',token).update(value).digest('hex');
+  const same=(a,b)=>a.length===b.length && timingSafeEqual(Buffer.from(a),Buffer.from(b));
+  const recent=new Map();
+  let active=true;
+  return async (req,done)=>{
+    const secret=req.headers['x-telegram-bot-api-secret-token'];
+    if(req.method!=='POST'||!/^([a-f0-9]{64})_([a-f0-9]{64})$/.test(secret||''))return done(403);
+    const [tag,mac]=secret.split('_');
+    if(!same(mac,sign('hook-v1:'+owner+':'+tag)))return done(403);
+    if(req.url==='/telegram/verify') return done(200,{verified:true});
+    let raw='';
+    req.setEncoding('utf8');
+    for await(const part of req){
+      raw+=part;
+      if(raw.length>1024000)return done(413);
+    }
+    let update;
+    try{update=JSON.parse(raw);}catch{return done(400);}
+    if(!Number.isSafeInteger(update?.update_id))return done(400);
+    const current=id=>typeof id==='string' && same(tag,sign('connection:'+id));
+    const c=update.business_connection;
+    if(c && current(c.id)){
+      active=!!(c.user?.id===owner && c.is_enabled && c.rights?.can_reply);
+    }
+    const m=update.message;
+    if(m?.chat?.type==='private' && m.chat.id===owner && m.from?.id===owner){
+      if(!m.forward_origin && !m.via_bot && !m.reply_to_message &&
+         ['/start','/status','/check'].includes(m.text) && Math.abs(now()/1000-m.date)<120){
+        return done(200,{method:'sendMessage',chat_id:owner,text:active?
+          'Администратор KUPTSOVA получил команду. Для проверки автоответа нужен новый вопрос в подключённом чате.':
+          'Проверьте разрешение отвечать в настройках автоматизации.'});
+      }
+      receive(update);
+    }
+    const message=update.business_message;
+    if(!message)return done(200);
+    const params=await prepareReply(owner,message,now,recent,id=>active && current(id));
+    return done(200,params?{method:'sendMessage',...params}:{});
   };
 }
 
@@ -268,7 +321,7 @@ async function run() {
     }
   }
   const db=new DatabaseSync(process.env.CHAT_DB || ':memory:');
-  const {server,receive}=relay(db,owner,api,()=>ready,()=>({state,business:true}));
+  const {server,receive}=relay(db,owner,api,()=>ready,()=>({state,business:true,webhookSupported:true}),token);
   server.listen(port,host);
   for (;;) {
     let bot;
@@ -280,9 +333,17 @@ async function run() {
     }
     if (bot.id!==9090647041 || bot.username?.toLowerCase()!=='kuptsovalaseradminbot' || bot.can_join_groups!==false) {
       console.error('Telegram bot identity or group settings mismatch');
-      server.close();
+      state='IDENTITY_ERROR';
       return;
     }
+    try {
+      const info=await api('getWebhookInfo',{});
+      if(info.url) {
+        state='WEBHOOK_CONFIGURED';
+        await delay(60000);
+        continue;
+      }
+    } catch {await delay(30000);continue;}
     console.log('Telegram bot verified');
     break;
   }
@@ -323,7 +384,7 @@ async function run() {
         } else receive(update);
         offset=update.update_id+1;
       }
-    } catch {ready=false;console.error('Telegram polling failed');await delay(5000);}
+    } catch {ready=false;console.error('Telegram polling failed');await delay(state==='HTTP_409'?60000:5000);}
   }
 }
 

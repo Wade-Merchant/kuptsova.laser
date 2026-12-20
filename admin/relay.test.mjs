@@ -122,3 +122,30 @@ test('studio messages only, with current owner rights and same connection',async
  assert.match(studioAnswer('Где находится студия?'),/Салова/);
  assert.doesNotMatch(studioAnswer('Сколько стоит мужской комплекс лазерной эпиляции?'),/Женские/);
 });
+
+import {createHmac} from 'node:crypto';
+test('webhook authenticates owner and connection and returns inline messages',async t=>{
+ const db=new DatabaseSync(':memory:');
+ const {server}=relay(db,42,null,()=>false,()=>({}),'test');
+ server.listen(0,'127.0.0.1');await once(server,'listening');
+ t.after(()=>{server.close();db.close()});
+ const sign=s=>createHmac('sha256','test').update(s).digest('hex');
+ const tag=sign('connection:abc');
+ const post=async(body,path='',owner=42)=>fetch('http://127.0.0.1:'+server.address().port+'/telegram'+path,{
+  method:'POST',headers:{'X-Telegram-Bot-Api-Secret-Token':tag+'_'+sign('hook-v1:'+owner+':'+tag)},
+  body:JSON.stringify({update_id:1,...body})
+ });
+ assert.equal((await post({},'/verify',43)).status,403);
+ assert.equal((await post({},'/verify')).status,200);
+ const m={business_connection_id:'abc',date:Math.floor(Date.now()/1000),chat:{id:55,type:'private'},
+   from:{id:55},message_id:4,text:'Хочу записаться на эпиляцию. Сколько стоит комплекс?'};
+ const answer=async body=>(await post(body)).json();
+ assert.deepEqual(await answer({business_message:{...m,business_connection_id:'xyz'}}),{});
+ const reply=await answer({business_message:m});
+ assert.equal(reply.method,'sendMessage');assert.equal(reply.business_connection_id,'abc');
+ assert.equal(reply.chat_id,55);assert.match(reply.text,/DIKIDI/);
+ assert.deepEqual(await answer({business_message:m}),{});
+ assert.equal((await answer({message:{...m,chat:{id:42,type:'private'},from:{id:42},text:'/status'}})).chat_id,42);
+ await answer({business_connection:{id:'abc',is_enabled:false}});
+ assert.deepEqual(await answer({business_message:{...m,chat:{id:56,type:'private'},from:{id:56}}}),{});
+});
