@@ -249,6 +249,35 @@
     color:var(--muted);
   }
 
+  .promo-massage-photo{
+    position:relative;
+    flex:1 1 0;
+    min-height:0;
+    margin-top:12px;
+    overflow:hidden;
+    border-radius:12px;
+  }
+  .promo-massage-photo::before{
+    content:"";
+    position:absolute;
+    inset:-24px;
+    background:url("images/01-apparat-massazh.png") center 35%/cover;
+    filter:blur(16px);
+    opacity:.65;
+  }
+  .promo-massage-photo img{
+    position:absolute;
+    inset:0;
+    margin:auto;
+    width:auto;
+    max-width:100%;
+    height:100%;
+    aspect-ratio:1;
+    object-fit:cover;
+    object-position:50% 20%;
+    border-radius:12px;
+  }
+
   .promo__more{
     margin-top:auto;
     padding-top:14px;
@@ -983,6 +1012,9 @@
 <h3>Массаж пробный визит</h3>
 <p>Аппаратный вибрационный и вакуумный массаж пробный визит 30 минут.</p>
 <span class="price">990 ₽ <small>вместо 2000 ₽</small></span>
+<div class="promo-massage-photo">
+<img src="images/01-apparat-massazh.png" alt="Аппарат для вибрационного и вакуумного массажа тела в студии KUPTSOVA.LASER в Санкт-Петербурге" width="720" height="1280" loading="lazy" decoding="async">
+</div>
 <button aria-controls="flip-back-3" aria-expanded="false" aria-label="Подробнее: Массаж пробный визит" class="promo__more" data-flip-toggle="" type="button">
                 подробнее
                 <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
