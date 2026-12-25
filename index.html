@@ -477,6 +477,29 @@
 @media(max-width:350px){.hero__offer-prices{gap:6px}.hero__offer-price{font-size:1.65rem}.hero__offer-old{font-size:.85rem}.hero__offer-discount{font-size:.8rem;padding:4px 6px}.hero__benefits{grid-template-columns:1fr}}
 
 
+
+/* First-screen book: one fixed-height offer page plus manual navigation. */
+.hero__offer[data-offer-book]{padding:0;overflow:hidden;isolation:isolate}
+.hero__offer-book{display:grid;perspective:1050px;touch-action:pan-y;position:relative;overflow:hidden}
+.hero__offer-page{grid-area:1/1;min-width:0;position:relative;padding:clamp(14px,2.1vw,22px);background:linear-gradient(125deg,#30291e,#26231f);transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
+.hero__offer-page[hidden],.hero__offer-nav[hidden]{display:none}
+.hero__offer[data-ready] .hero__offer-page{visibility:hidden;pointer-events:none}
+.hero__offer[data-ready] .hero__offer-page.is-current{visibility:visible;pointer-events:auto;z-index:1}
+.hero__offer[data-ready] .hero__offer-page.is-turning{visibility:visible;pointer-events:none;z-index:2;will-change:transform,opacity}
+.hero__offer-page .hero__offer-prices{margin-bottom:12px}
+.hero__offer-page .hero__offer-detail{margin-top:auto}
+.hero__offer-nav{position:relative;z-index:3;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;padding:2px clamp(8px,2vw,14px);border-top:1px solid rgba(242,210,122,.24);background:linear-gradient(180deg,#30291e,#25211d)}
+.hero__offer-arrow{display:grid;place-items:center;width:44px;height:44px;color:var(--gold-light);border:0;border-radius:8px;background:transparent;transition:background .18s ease}
+.hero__offer-arrow svg{width:24px;height:24px}
+.hero__offer-arrow:hover,.hero__offer-arrow:focus-visible{background:rgba(242,210,122,.14)}
+.hero__offer-arrow:focus-visible{outline-offset:-3px}
+.hero__offer-progress{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;min-width:0;color:#e2d9cb;font-size:.73rem;line-height:1.35;letter-spacing:.025em}
+.hero__offer-pages-label{font-size:.64rem;letter-spacing:.055em;font-weight:650}
+.hero__offer-count{color:var(--gold-light);font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hero__offer-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:350px){.hero__offer-progress{gap:4px}.hero__offer-pages-label{font-size:.60rem}}
+@media(prefers-reduced-motion:reduce){.hero__offer-arrow{transition:none!important}}
+
 /* First visit: four cards on desktop, two on tablet, one on phones. */
 .visit-intro{text-align:left}
 .visit-grid{list-style:none;padding:0;margin:28px 0 24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -864,15 +887,65 @@
   <h1>Лазерная эпиляция в Санкт-Петербурге, м. Бухарестская</h1>
   <p class="hero__equipment">HONKON PRO 1200W — АППАРАТ 2026 ГОДА</p>
   <p class="hero__lead">Забудьте о ежедневном бритье и раздражении. Современные технологии, индивидуальный подход и забота о вашем комфорте.</p>
-  <div class="hero__offer">
-    <p class="hero__offer-label">СПЕЦИАЛЬНОЕ ПРЕДЛОЖЕНИЕ — ПЕРВЫЙ ВИЗИТ</p>
-    <p class="hero__offer-zones">Подмышки + бикини</p>
-    <div class="hero__offer-prices">
-      <strong class="hero__offer-price">1 800 ₽</strong>
-      <del class="hero__offer-old">3 000 ₽</del>
-      <span class="hero__offer-discount">−40%</span>
+  <div class="hero__offer" data-offer-book role="region" aria-label="Акции на первый визит">
+    <div class="hero__offer-book" data-offer-pages id="hero-offer-pages">
+      <article class="hero__offer-page is-current" data-offer-page aria-label="Предложение 1 из 5">
+        <p class="hero__offer-label">СПЕЦИАЛЬНОЕ ПРЕДЛОЖЕНИЕ — ПЕРВЫЙ ВИЗИТ</p>
+        <p class="hero__offer-zones">Подмышки + бикини</p>
+        <div class="hero__offer-prices">
+          <strong class="hero__offer-price">1 800 ₽</strong>
+          <del class="hero__offer-old">3 000 ₽</del>
+          <span class="hero__offer-discount">−40%</span>
+        </div>
+        <p class="hero__offer-detail">Консультация и полноценная процедура на двух зонах</p>
+      </article>
+      <article class="hero__offer-page" data-offer-page aria-label="Предложение 2 из 5" hidden aria-hidden="true" inert>
+        <p class="hero__offer-label">СПЕЦИАЛЬНОЕ ПРЕДЛОЖЕНИЕ — ПЕРВЫЙ ВИЗИТ</p>
+        <p class="hero__offer-zones">Подмышки + бикини + голени</p>
+        <div class="hero__offer-prices">
+          <strong class="hero__offer-price">2 600 ₽</strong>
+          <del class="hero__offer-old">4 200 ₽</del>
+          <span class="hero__offer-discount">−38%</span>
+        </div>
+        <p class="hero__offer-detail">Консультация и полноценная процедура на трёх зонах</p>
+      </article>
+      <article class="hero__offer-page" data-offer-page aria-label="Предложение 3 из 5" hidden aria-hidden="true" inert>
+        <p class="hero__offer-label">СПЕЦИАЛЬНОЕ ПРЕДЛОЖЕНИЕ — ПЕРВЫЙ ВИЗИТ</p>
+        <p class="hero__offer-zones">Подмышки + бикини + ноги полностью</p>
+        <div class="hero__offer-prices">
+          <strong class="hero__offer-price">3 300 ₽</strong>
+          <del class="hero__offer-old">5 500 ₽</del>
+          <span class="hero__offer-discount">−40%</span>
+        </div>
+        <p class="hero__offer-detail">Консультация и полноценная процедура на трёх зонах</p>
+      </article>
+      <article class="hero__offer-page" data-offer-page aria-label="Предложение 4 из 5" hidden aria-hidden="true" inert>
+        <p class="hero__offer-label">СПЕЦИАЛЬНОЕ ПРЕДЛОЖЕНИЕ — ПЕРВЫЙ ВИЗИТ</p>
+        <p class="hero__offer-zones">Бикини + ноги полностью</p>
+        <div class="hero__offer-prices">
+          <strong class="hero__offer-price">2 700 ₽</strong>
+          <del class="hero__offer-old">4 500 ₽</del>
+          <span class="hero__offer-discount">−40%</span>
+        </div>
+        <p class="hero__offer-detail">Консультация и полноценная процедура на двух зонах</p>
+      </article>
+      <article class="hero__offer-page" data-offer-page aria-label="Предложение 5 из 5" hidden aria-hidden="true" inert>
+        <p class="hero__offer-label">СПЕЦИАЛЬНОЕ ПРЕДЛОЖЕНИЕ — ПЕРВЫЙ ВИЗИТ</p>
+        <p class="hero__offer-zones">Бикини + голени</p>
+        <div class="hero__offer-prices">
+          <strong class="hero__offer-price">2 100 ₽</strong>
+          <del class="hero__offer-old">3 500 ₽</del>
+          <span class="hero__offer-discount">−40%</span>
+        </div>
+        <p class="hero__offer-detail">Консультация и полноценная процедура на двух зонах</p>
+      </article>
     </div>
-    <p class="hero__offer-detail">Консультация и полноценная процедура на двух зонах</p>
+    <div class="hero__offer-nav" data-offer-nav hidden>
+      <button class="hero__offer-arrow" type="button" data-offer-prev aria-controls="hero-offer-pages" aria-label="Предыдущее предложение"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></button>
+      <div class="hero__offer-progress" aria-hidden="true"><span class="hero__offer-pages-label">ЛИСТАЙТЕ ПРЕДЛОЖЕНИЯ</span><span class="hero__offer-count" data-offer-count>1 / 5</span></div>
+      <button class="hero__offer-arrow" type="button" data-offer-next aria-controls="hero-offer-pages" aria-label="Следующее предложение"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg></button>
+      <span class="hero__offer-sr" role="status" data-offer-status></span>
+    </div>
   </div>
   <div class="hero__actions">
     <a class="btn btn--gold" href="https://dikidi.net/#widget=224211">Записаться по акции →</a>
@@ -2042,6 +2115,54 @@ if(menu){
   menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {menu.open = false;}));
   document.addEventListener('keydown', event => {if(event.key === 'Escape' && menu.open){menu.open = false; menu.querySelector('summary').focus();}});
   document.addEventListener('click', event => {if(menu.open && !menu.contains(event.target)) menu.open = false;});
+}
+
+// Accessible, manual first-visit offer book; no autoplay. Swipe horizontally on phones.
+const offerBook=document.querySelector('[data-offer-book]');
+if(offerBook){
+  const pages=Array.from(offerBook.querySelectorAll('[data-offer-page]'));
+  const stack=offerBook.querySelector('[data-offer-pages]');
+  const nav=offerBook.querySelector('[data-offer-nav]');
+  const counter=offerBook.querySelector('[data-offer-count]');
+  const status=offerBook.querySelector('[data-offer-status]');
+  let current=0,turning=false,start=null;
+  function updateState(index){
+    current=index;
+    pages.forEach((page,i)=>{
+      page.classList.toggle('is-current',i===index);
+      page.inert=i!==index;
+      if(i===index)page.removeAttribute('aria-hidden');else page.setAttribute('aria-hidden','true');
+    });
+    counter.textContent=`${index+1} / ${pages.length}`;
+    status.textContent=`Предложение ${index+1} из ${pages.length}. ${pages[index].querySelector('.hero__offer-zones').textContent}. ${pages[index].querySelector('.hero__offer-price').textContent}.`;
+  }
+  function turn(step){
+    if(turning||pages.length<2)return;
+    const old=pages[current],nextIndex=(current+step+pages.length)%pages.length,next=pages[nextIndex];
+    const animated=typeof next.animate==='function'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!animated){updateState(nextIndex);return;}
+    turning=true;
+    const leaf=step>0?old:next;
+    leaf.classList.add('is-turning');
+    // Forward: turn the current sheet around its left binding. Back: turn the previous sheet back into place.
+    updateState(nextIndex);
+    if(step<0){old.classList.add('is-turning');old.style.zIndex='0';}
+    const flat={transform:'rotateY(0deg)',opacity:1,boxShadow:'8px 0 16px rgba(0,0,0,0)'};
+    const folded={transform:'rotateY(-103deg)',opacity:.25,boxShadow:'12px 0 25px rgba(0,0,0,.4)'};
+    const frames=step>0?[flat,folded]:[folded,flat];
+    const finish=()=>{leaf.classList.remove('is-turning');old.classList.remove('is-turning');old.style.removeProperty('z-index');turning=false;};
+    try{leaf.animate(frames,{duration:460,easing:'cubic-bezier(.45,.05,.22,1)'}).finished.then(finish,finish);}catch{finish();}
+  }
+  if(pages.length>1){
+    offerBook.dataset.ready='true';
+    pages.forEach(page=>page.hidden=false);nav.hidden=false;updateState(0);
+    nav.querySelector('[data-offer-prev]').addEventListener('click',()=>turn(-1));
+    nav.querySelector('[data-offer-next]').addEventListener('click',()=>turn(1));
+    nav.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();turn(event.key==='ArrowLeft'?-1:1);}});
+    stack.addEventListener('pointerdown',event=>{if(event.pointerType==='touch'||event.pointerType==='pen')start={id:event.pointerId,x:event.clientX,y:event.clientY};});
+    stack.addEventListener('pointercancel',()=>{start=null;});
+    stack.addEventListener('pointerup',event=>{if(!start||start.id!==event.pointerId)return;const dx=event.clientX-start.x,dy=event.clientY-start.y;start=null;if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25)turn(dx<0?1:-1);});
+  }
 }
 
 // Accessible card rotation; the hidden face never participates in keyboard navigation.
