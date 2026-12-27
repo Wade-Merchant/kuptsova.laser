@@ -787,6 +787,28 @@
 </style>
 <meta name="twitter:title" content="Лазерная эпиляция у метро Бухарестская, СПб — KUPTSOVA.LASER: цены, отзывы."/>
 <meta name="twitter:description" content="Бикини и подмышки — 1 800 ₽ вместо 3 000 ₽ на первую процедуру. Лазерная эпиляция в студии KUPTSOVA.LASER. Диодный лазер HONKON PRO 1200W 2026 года, мастер с медицинским образованием, оценка 5,0 по отзывам гостей. Онлайн-запись."/>
+<!-- Новогодний декор: только главная страница -->
+<style id="kl-holiday-style">
+.kl-garland{position:relative;display:flex;align-items:flex-start;height:30px;padding:3px clamp(10px,2vw,28px) 2px;background:#1c1c1c;gap:12px}
+.kl-garland__lights{position:relative;flex:1;min-width:0;display:flex;justify-content:space-between;align-items:flex-start;gap:5px;height:24px;padding-inline:5px}
+.kl-garland__lights::before{content:"";position:absolute;top:3px;left:0;right:0;height:1.5px;background:#77684e;border-radius:1px}
+.kl-garland__bulb{position:relative;flex:none;width:9px;height:14px;margin-top:7px;border-radius:45% 45% 56% 56%;background:radial-gradient(ellipse at 38% 30%,#fff9 0%,transparent 42%),var(--bulb);box-shadow:0 0 7px 1px var(--bulb);transform:rotate(var(--tilt,0deg))}
+.kl-garland__bulb::before{content:"";position:absolute;left:2px;right:2px;top:-5px;height:6px;border-radius:2px 2px 0 0;background:#86745c}
+.kl-garland__bulb:nth-child(5n+1){--bulb:#f27d7d;--tilt:-12deg}
+.kl-garland__bulb:nth-child(5n+2){--bulb:#8bd5af;--tilt:9deg}
+.kl-garland__bulb:nth-child(5n+3){--bulb:#f9d179;--tilt:-7deg}
+.kl-garland__bulb:nth-child(5n+4){--bulb:#91caff;--tilt:12deg}
+.kl-garland__bulb:nth-child(5n+5){--bulb:#d1a5ec;--tilt:-4deg}
+.kl-snow-toggle{flex:none;display:grid;place-items:center;min-width:27px;height:25px;padding:0;border:1px solid #77684e;border-radius:50%;background:transparent;color:#f7ecd9;font-size:15px;line-height:1;cursor:pointer}
+.kl-snow-toggle[aria-pressed="false"]{opacity:.55}
+.kl-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:80;contain:strict}
+.kl-snow__flake{position:absolute;top:-24px;left:var(--x);font-size:var(--size);font-family:Arial,sans-serif;line-height:1;color:#fff;opacity:var(--opacity);text-shadow:0 0 3px #7694aa80,0 1px 2px #52738966;animation:kl-snowfall var(--duration) linear var(--delay) infinite;will-change:transform}
+@keyframes kl-snowfall{0%{transform:translate3d(0,-12px,0) rotate(0)}50%{transform:translate3d(16px,50vh,0) rotate(65deg)}100%{transform:translate3d(-9px,calc(100vh + 36px),0) rotate(130deg)}}
+.kl-snow[hidden],.kl-snow-toggle[hidden]{display:none}
+@media(max-width:900px){.kl-garland__bulb:nth-child(n+19){display:none}}
+@media(max-width:600px){.kl-garland{height:27px;gap:8px}.kl-garland__bulb{width:7px;height:12px;box-shadow:0 0 5px var(--bulb)}.kl-garland__bulb:nth-child(n+13),.kl-snow__flake:nth-child(n+9){display:none}.kl-snow-toggle{width:23px;min-width:23px;height:23px}.kl-garland__lights{height:21px}}
+@media(prefers-reduced-motion:reduce){.kl-snow,.kl-snow-toggle{display:none!important}}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#top">
@@ -860,7 +882,25 @@
 <a class="header__social" href="https://max.ru/u/f9LHodD0cOJEl_kKGwsPZrEOCWMe2pi4-VW5yhbfuR8QULNRmBLrIgP8nuk" aria-label="Написать в MAX" title="MAX" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" focusable="false" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M50.7571 0.261719C78.2929 0.261719 99.8857 22.5974 99.8857 50.1474C99.8857 77.6974 77.6071 99.4903 51.0214 99.4903C41.5857 99.4903 37.0143 98.1617 29.65 92.9474C29.1429 92.5903 28.45 92.6831 28.0214 93.1403C22.3571 99.1831 7.85 103.426 7.18571 95.176C7.18571 80.7903 0 71.4474 0 49.876C0 21.5546 23.2214 0.261719 50.7571 0.261719ZM51.5286 24.8117C38.4643 24.126 28.2643 33.1974 26.0143 47.3831C24.15 59.1332 27.45 73.4546 30.2786 74.176C31.4786 74.4832 34.3571 72.276 36.4571 70.2974C36.85 69.926 37.45 69.8617 37.9071 70.1474C41.1786 72.1474 44.8786 73.6474 48.9571 73.8617C62.3714 74.5617 74.2571 64.0617 74.9643 50.6474C75.6643 37.2331 64.9429 25.5046 51.5286 24.8046V24.8117Z"/></svg></a>
 </div>
 </div>
+<div class="kl-garland" id="kl-holiday-garland">
+  <div class="kl-garland__lights" aria-hidden="true"><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span><span class="kl-garland__bulb"></span></div>
+  <button class="kl-snow-toggle" type="button" aria-label="Падающий снег" aria-pressed="true" title="Отключить снег">❄</button>
+</div>
 </header>
+<div class="kl-snow" aria-hidden="true" id="kl-holiday-snow"><span class="kl-snow__flake" style="--x:4%;--size:12px;--duration:15s;--delay:-3s;--opacity:0.65">❅</span><span class="kl-snow__flake" style="--x:13%;--size:17px;--duration:20s;--delay:-12s;--opacity:0.78">❄</span><span class="kl-snow__flake" style="--x:22%;--size:14px;--duration:17s;--delay:-8s;--opacity:0.62">❄</span><span class="kl-snow__flake" style="--x:32%;--size:20px;--duration:22s;--delay:-2s;--opacity:0.86">❅</span><span class="kl-snow__flake" style="--x:41%;--size:11px;--duration:18s;--delay:-16s;--opacity:0.65">❄</span><span class="kl-snow__flake" style="--x:52%;--size:12px;--duration:24s;--delay:-6s;--opacity:0.78">❄</span><span class="kl-snow__flake" style="--x:61%;--size:17px;--duration:16s;--delay:-10s;--opacity:0.62">❅</span><span class="kl-snow__flake" style="--x:73%;--size:14px;--duration:15s;--delay:-14s;--opacity:0.86">❄</span><span class="kl-snow__flake" style="--x:81%;--size:20px;--duration:20s;--delay:-5s;--opacity:0.65">❄</span><span class="kl-snow__flake" style="--x:91%;--size:11px;--duration:17s;--delay:-18s;--opacity:0.78">❅</span><span class="kl-snow__flake" style="--x:9%;--size:12px;--duration:22s;--delay:-1s;--opacity:0.62">❄</span><span class="kl-snow__flake" style="--x:38%;--size:17px;--duration:18s;--delay:-7s;--opacity:0.86">❄</span><span class="kl-snow__flake" style="--x:66%;--size:14px;--duration:24s;--delay:-13s;--opacity:0.65">❅</span><span class="kl-snow__flake" style="--x:95%;--size:20px;--duration:16s;--delay:-11s;--opacity:0.78">❄</span></div>
+<script id="kl-holiday-script">
+(function(){
+  const snow=document.getElementById('kl-holiday-snow');
+  const toggle=document.querySelector('.kl-snow-toggle');
+  if(!snow||!toggle)return;
+  toggle.addEventListener('click',function(){
+    snow.hidden=!snow.hidden;
+    toggle.setAttribute('aria-pressed',String(!snow.hidden));
+    toggle.title=snow.hidden?'Включить снег':'Отключить снег';
+  });
+})();
+</script>
+
 <main id="top" tabindex="-1">
 <!-- ================= HERO ================= -->
 <section class="hero">
