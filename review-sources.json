@@ -1,10 +1,12 @@
 {
   "Yandex": {
-    "state": "direct",
-    "parsed": 50,
-    "matched": 50,
+    "state": "direct_widget",
+    "parsed": 5,
+    "matched": 5,
     "added": 0,
-    "held": 0
+    "held": 0,
+    "full_page": "captcha",
+    "fallback": true
   },
   "2GIS": {
     "state": "http_403",
